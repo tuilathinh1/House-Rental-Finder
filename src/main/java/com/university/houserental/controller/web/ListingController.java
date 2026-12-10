@@ -42,6 +42,7 @@ public class ListingController {
                          @RequestParam(required = false) String district,
                          @RequestParam(required = false) String province,
                          @RequestParam(required = false) String ward,
+                         @RequestParam(required = false) String category,
                          @RequestParam(required = false) BigDecimal minRent,
                          @RequestParam(required = false) BigDecimal maxRent,
                          @RequestParam(required = false) Integer minBedrooms,
@@ -57,15 +58,16 @@ public class ListingController {
         }
         Sort sort = ListingSort.of(order, secondary);
         PageRequest request = PageRequest.of(page, size, sort);
-        Page<Listing> results = (province == null || province.isBlank()) && (ward == null || ward.isBlank())
+        Page<Listing> results = (province == null || province.isBlank()) && (ward == null || ward.isBlank()) && (category == null || category.isBlank())
                 ? listings.search(keyword, district, minRent, maxRent, minBedrooms, minArea, amenityId, request)
-                : listings.search(keyword, district, province, ward, minRent, maxRent, minBedrooms, minArea, amenityId, request);
+                : listings.search(keyword, district, province, ward, category, minRent, maxRent, minBedrooms, minArea, amenityId, request);
         model.addAttribute("listings", results);
         model.addAttribute("photoIds", photos.firstPhotos(results.getContent().stream().map(Listing::getId).toList()));
         model.addAttribute("keyword", keyword);
         model.addAttribute("district", district);
         model.addAttribute("province", province);
         model.addAttribute("ward", ward);
+        model.addAttribute("category", category);
         model.addAttribute("minRent", minRent);
         model.addAttribute("maxRent", maxRent);
         model.addAttribute("minBedrooms", minBedrooms);
@@ -99,7 +101,7 @@ public class ListingController {
             return "listings/form";
         }
         listings.create(form, principal.getName());
-        return "redirect:/listings";
+        return "redirect:/listings/mine?submitted";
     }
 
     @GetMapping("/mine")

@@ -10,6 +10,6 @@
 <img id="photo-preview" class="listing-image" alt="Xem trước ảnh đã chọn, chưa tải lên" hidden>
 <button>Tải ảnh</button></form>
 <p th:if="${photos.empty}">Chưa có ảnh.</p>
-<article th:each="photo : ${photos}"><img class="listing-image" th:src="@{/photos/{id}(id=${photo})}" alt="Ảnh tin nhà">
+<article th:each="photo : ${photos}"><img class="listing-image" th:src="@{/private-photos/{id}(id=${photo})}" alt="Ảnh tin nhà">
 <form th:action="@{/listings/{listingId}/photos/{photoId}/delete(listingId=${listingId},photoId=${photo})}" method="post" data-confirm="Xóa ảnh này?"><button>Xóa ảnh</button></form></article>
 </main></body></html>

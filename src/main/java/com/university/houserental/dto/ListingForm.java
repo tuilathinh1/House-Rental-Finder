@@ -7,6 +7,7 @@ import java.util.List;
 
 public class ListingForm {
     @NotBlank @Size(max=160) private String title;
+    @Pattern(regexp="ROOM|APARTMENT|HOUSE|OTHER") private String category = "OTHER";
     @NotBlank @Size(max=120) private String district;
     @NotBlank @Size(max=250) private String address;
     @NotNull @DecimalMin("1") @Digits(integer=14, fraction=0) private BigDecimal monthlyRent;
@@ -16,6 +17,8 @@ public class ListingForm {
     @Size(max=20) private List<Long> amenityIds = new ArrayList<>();
 
     public String getTitle() { return title; }
+    public String getCategory() { return category; }
+    public void setCategory(String category) { this.category = category; }
     public void setTitle(String title) { this.title = title; }
     public String getDistrict() { return district; }
     public void setDistrict(String district) { this.district = district; }

@@ -65,7 +65,7 @@ class HouseRentalIntegrationTest {
         form.setBedrooms(1);
         form.setArea(25);
         form.setDescription("Nhà mẫu");
-        listings.create(form, "location-owner@example.com");
+        createApproved(form, "location-owner@example.com");
         var page = PageRequest.of(0, 10);
         assertEquals(1, listings.search(null, "Nguyễn Huệ", "Thành phố Hồ Chí Minh", "Phường Bến Nghé",
                 null, null, null, null, null, page).getTotalElements());
@@ -90,7 +90,7 @@ class HouseRentalIntegrationTest {
         form.setDescription("Có cửa sổ");
         Long amenityId = listings.availableAmenities().get(0).getId();
         form.setAmenityIds(java.util.List.of(amenityId));
-        Listing listing = listings.create(form, "owner@example.com");
+        Listing listing = createApproved(form, "owner@example.com");
         ByteArrayOutputStream imageBytes = new ByteArrayOutputStream();
         ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), "png", imageBytes);
         MockMultipartFile image = new MockMultipartFile("file", "test.png", "image/png", imageBytes.toByteArray());
@@ -232,7 +232,7 @@ class HouseRentalIntegrationTest {
         form.setBedrooms(1);
         form.setArea(35);
         form.setDescription("Căn hộ sáng và yên tĩnh");
-        Long listingId = listings.create(form, "schedule-owner@example.com").getId();
+        Long listingId = createApproved(form, "schedule-owner@example.com").getId();
         LocalDateTime slot = LocalDateTime.now().plusDays(5).withSecond(0).withNano(0);
         viewings.request(listingId, "schedule-one@example.com", slot, "");
         viewings.request(listingId, "schedule-two@example.com", slot.plusMinutes(30), "");
@@ -259,8 +259,8 @@ class HouseRentalIntegrationTest {
         form.setTitle("Căn hộ gần chợ"); form.setDistrict("Quận 3"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("5000000")); form.setBedrooms(1); form.setArea(30);
         form.setDescription("Nhà sáng");
-        Long listing = listings.create(form, "filter-owner@example.com").getId();
-        Long otherListing = listings.create(form, "filter-other-owner@example.com").getId();
+        Long listing = createApproved(form, "filter-owner@example.com").getId();
+        Long otherListing = createApproved(form, "filter-other-owner@example.com").getId();
         LocalDateTime time = LocalDateTime.now().plusDays(10).withHour(10).withMinute(0).withSecond(0).withNano(0);
         viewings.request(listing, "filter-tenant@example.com", time, "");
         viewings.request(listing, "filter-other-tenant@example.com", time, "");
@@ -284,9 +284,9 @@ class HouseRentalIntegrationTest {
         form.setTitle("Nhà gần hồ"); form.setDistrict("Quận 3"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("5000000")); form.setBedrooms(1); form.setArea(30);
         form.setDescription("Nhà đủ sáng");
-        Long first = listings.create(form, owner).getId();
-        Long hidden = listings.create(form, owner).getId();
-        listings.create(form, other);
+        Long first = createApproved(form, owner).getId();
+        Long hidden = createApproved(form, owner).getId();
+        createApproved(form, other);
         listings.archive(hidden, owner);
         var page = org.springframework.data.domain.PageRequest.of(0, 10,
                 com.university.houserental.dto.ListingSort.of("priceAsc", "areaDesc"));
@@ -311,7 +311,7 @@ class HouseRentalIntegrationTest {
         form.setTitle("Phòng gần trường"); form.setDistrict("Quận 3"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("4000000")); form.setBedrooms(1); form.setArea(25);
         form.setDescription("Nhà sạch");
-        Long listing = listings.create(form, "edit-owner@example.com").getId();
+        Long listing = createApproved(form, "edit-owner@example.com").getId();
         LocalDateTime firstTime = LocalDateTime.now().plusDays(5).withSecond(0).withNano(0);
         assertThrows(IllegalArgumentException.class,
                 () -> viewings.request(listing, "edit-tenant@example.com", LocalDateTime.of(10000, 1, 1, 10, 0), ""));
@@ -343,7 +343,7 @@ class HouseRentalIntegrationTest {
         form.setTitle("Căn hộ ven sông"); form.setDistrict("Quận 3"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("6000000")); form.setBedrooms(1); form.setArea(30);
         form.setDescription("Căn hộ sáng");
-        Listing listing = listings.create(form, "expiry-owner@example.com");
+        Listing listing = createApproved(form, "expiry-owner@example.com");
         var tenant = accountRepository.findByEmailIgnoreCase("expiry-tenant@example.com").orElseThrow();
         LocalDateTime cutoff = LocalDateTime.now();
         var overdue = viewingRepository.save(new ViewingRequest(listing, tenant, cutoff.minusMinutes(1), ""));
@@ -478,7 +478,7 @@ class HouseRentalIntegrationTest {
         form.setTitle("Căn hộ mẫu"); form.setDistrict("Quận 3"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("5000000")); form.setBedrooms(1); form.setArea(30);
         form.setDescription("Căn hộ sáng");
-        Listing listing = listings.create(form, "constraint-owner@example.com");
+        Listing listing = createApproved(form, "constraint-owner@example.com");
         ViewingRequest viewing = viewingRepository.saveAndFlush(new ViewingRequest(listing, tenant,
                 LocalDateTime.now().plusDays(1), ""));
         Review review = reviewRepository.saveAndFlush(new Review(tenant, listing, 5, "Thông tin rõ ràng"));
@@ -498,5 +498,11 @@ class HouseRentalIntegrationTest {
         form.setPassword("password123");
         form.setRole(role);
         accounts.register(form);
+    }
+    @Autowired com.university.houserental.repository.ListingRepository fixtureListings;
+    private com.university.houserental.entity.Listing createApproved(com.university.houserental.dto.ListingForm form, String owner) {
+        var listing = listings.create(form, owner);
+        listing.approve();
+        return fixtureListings.save(listing);
     }
 }

@@ -60,4 +60,12 @@ public class ListingPhotoController {
                 .cacheControl(CacheControl.noStore())
                 .header("X-Content-Type-Options", "nosniff").body(photo.getData());
     }
+
+    @GetMapping("/private-photos/{id}")
+    public ResponseEntity<byte[]> privatePhoto(@PathVariable Long id, org.springframework.security.core.Authentication auth) {
+        boolean admin = auth.getAuthorities().stream().anyMatch(role -> role.getAuthority().equals("ROLE_ADMIN"));
+        ListingPhoto photo = photos.privatePhoto(id, auth.getName(), admin);
+        return ResponseEntity.ok().contentType(MediaType.parseMediaType(photo.getContentType()))
+                .cacheControl(CacheControl.noStore()).header("X-Content-Type-Options", "nosniff").body(photo.getData());
+    }
 }

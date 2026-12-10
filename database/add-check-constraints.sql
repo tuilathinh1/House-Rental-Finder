@@ -9,7 +9,7 @@ ALTER TABLE accounts
 
 ALTER TABLE listings
     ADD CONSTRAINT ck_listings_values CHECK (monthly_rent >= 1 AND bedrooms BETWEEN 0 AND 100
-        AND area BETWEEN 1 AND 100000 AND status IN ('AVAILABLE', 'ARCHIVED'));
+        AND area BETWEEN 1 AND 100000 AND status IN ('AVAILABLE', 'ARCHIVED', 'PENDING', 'REJECTED'));
 
 ALTER TABLE reviews
     ADD CONSTRAINT ck_reviews_rating CHECK (rating BETWEEN 1 AND 5);

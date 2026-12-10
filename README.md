@@ -45,14 +45,15 @@ Mở [trang chủ](http://localhost:8080/) để xem giao diện ban đầu. Nh�
 
 Kiểm tra công cụ bằng `java -version`, `mvn -version` và `node -v`. Lệnh `mvn -version` cho biết JDK Maven thực sự dùng, có thể khác JDK đã chọn trong IDE. Nếu chưa cài Node.js, vẫn có thể chạy ứng dụng và bộ kiểm thử Java bằng Maven; cần Node.js để chạy kiểm thử JavaScript.
 
-Để chạy với dữ liệu giả lập, đặt mật khẩu ít nhất 12 ký tự rồi bật profile `demo`:
+Để chạy với dữ liệu giả lập, bật profile `demo`. Mật khẩu mặc định của tài khoản mẫu là `demo1234`, chỉ dùng trên máy riêng để học:
 
 ```powershell
-$env:DEMO_PASSWORD = "ThayBangMatKhauMau"
 mvn spring-boot:run "-Dspring-boot.run.profiles=demo"
 ```
 
-Đăng nhập bằng `demo-owner@example.com` hoặc `demo-tenant@example.com` cùng mật khẩu đã đặt. Trên database mới, profile tạo 121 tài khoản giả lập, 100 tin, 160 lịch, 100 đánh giá, 20 tin yêu thích và 30 thông báo kèm tiện nghi; các tên, địa chỉ và nhận xét đều là dữ liệu minh họa, không phải người hoặc tin được xác minh. Các tài khoản mẫu dùng chung mật khẩu đã đặt nên chỉ dùng profile này trong môi trường riêng để học và demo. Profile không bổ sung dữ liệu mới nếu một trong hai email mẫu chính đã tồn tại; nếu một email mẫu phụ xung đột, quá trình tạo thất bại và giao dịch được hoàn tác. Khi dùng H2, dữ liệu sẽ được tạo lại sau lần khởi động tiếp theo.
+Đăng nhập bằng `demo-owner@example.com`, `demo-tenant@example.com` hoặc `demo-admin@example.com`, cùng mật khẩu `demo1234` nếu chưa đặt biến `DEMO_PASSWORD`. Có thể đặt biến này thành mật khẩu khác từ 8 ký tự trước khi chạy. Trên database mới, profile tạo 122 tài khoản giả lập, 100 tin, 160 lịch, 100 đánh giá, 20 tin yêu thích và 30 thông báo kèm tiện nghi. Ba ảnh minh họa do AI tạo được dùng luân phiên cho các tin; nhà và ảnh không đại diện cho bất động sản thật. Profile không tạo lại dữ liệu nếu tài khoản mẫu chính đã tồn tại. Khi dùng H2, dữ liệu được tạo lại sau lần khởi động tiếp theo.
+
+Tin mới cần quản trị viên duyệt tại `/admin/listings`. Chủ nhà có thể sửa tin bị từ chối để gửi lại. Với MySQL cũ, sao lưu và xem `database/update-listing-moderation.sql` trước khi cập nhật; không chạy script trên schema mới.
 
 Đăng nhập thành công hoặc thất bại được ghi vào log ứng dụng cùng dấu thời gian và SHA-256 của email nhập vào; log không ghi mật khẩu hoặc email nguyên văn. Mã băm cố định vẫn có thể bị đoán từ danh sách email, nên cần giới hạn quyền xem log. Đây là log ứng dụng, không nằm trong bảng nhật ký thao tác. Đăng nhập được giới hạn 10 lần gửi trong 10 phút cho mỗi địa chỉ kết nối; lần tiếp theo trả HTTP 429 và thời gian chờ. Giới hạn hiện lưu trong bộ nhớ của từng tiến trình, đặt lại khi khởi động và không dùng thông tin `X-Forwarded-For` do trình duyệt tự gửi. Nếu chạy sau proxy hoặc nhiều máy chủ, cần cấu hình proxy đáng tin cậy và dùng bộ giới hạn dùng chung (ví dụ Redis hoặc tại gateway) trước khi triển khai công khai. Người dùng chung một địa chỉ mạng có thể cùng bị ảnh hưởng.
 

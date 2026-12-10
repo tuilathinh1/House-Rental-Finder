@@ -7,6 +7,7 @@
 <details><summary>Hướng dẫn chọn địa điểm</summary><p>Chọn tỉnh/thành phố, sau đó chọn phường/xã nếu muốn. Bạn có thể nhập thêm tên đường. Tin cũ cần có tên địa điểm trong địa chỉ để xuất hiện khi lọc. Danh sách do <a href="https://provinces.open-api.vn/">Vietnam Provinces API</a> cung cấp; gợi ý tên đường dùng <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> qua Photon.</p></details>
 <form class="filters" method="get" th:action="@{/listings}">
 <label>Tên tin <input name="keyword" th:value="${keyword}" maxlength="160"></label>
+<label>Loại nhà <select name="category"><option value="">Tất cả</option><option value="ROOM" th:selected="${category == 'ROOM'}">Phòng trọ</option><option value="APARTMENT" th:selected="${category == 'APARTMENT'}">Căn hộ</option><option value="HOUSE" th:selected="${category == 'HOUSE'}">Nhà nguyên căn</option><option value="OTHER" th:selected="${category == 'OTHER'}">Khác</option></select></label>
 <label>Tỉnh / thành phố <select name="province" id="province" th:attr="data-selected=${province}"><option value="">Tất cả tỉnh / thành phố</option></select></label>
 <label>Phường / xã <select name="ward" id="ward" th:attr="data-selected=${ward}"><option value="">Tất cả phường / xã</option></select></label>
 <label>Khu vực hoặc tên đường <input name="district" th:value="${district}" maxlength="120" list="location-suggestions" autocomplete="off"></label>
@@ -27,6 +28,7 @@
 <article th:each="listing : ${listings.content}">
 <img th:if="${photoIds.containsKey(listing.id)}" th:src="@{/photos/{id}(id=${photoIds.get(listing.id)})}" th:alt="|Ảnh của ${listing.title}|" class="listing-image" loading="lazy">
 <h2><a th:href="@{/listings/{id}(id=${listing.id})}" th:text="${listing.title}" data-highlight="keyword"></a></h2>
+<p th:text="|Loại nhà: ${listing.categoryLabel}|"></p>
 <p><span th:text="${listing.district}" data-highlight="district"></span> · <span th:text="${listing.address}"></span></p>
 <p th:text="|${listing.monthlyRent} VND/tháng · ${listing.bedrooms} phòng ngủ · ${listing.area} m²|"></p>
 <p th:text="${listing.description}"></p>
@@ -37,8 +39,8 @@
 </article>
 <p th:if="${listings.empty}">Chưa có tin phù hợp.</p>
 <nav>
-<a th:if="${listings.hasPrevious()}" th:href="@{/listings(keyword=${keyword},district=${district},province=${province},ward=${ward},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number - 1})}">Trang trước</a>
+<a th:if="${listings.hasPrevious()}" th:href="@{/listings(keyword=${keyword},district=${district},province=${province},ward=${ward},category=${category},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number - 1})}">Trang trước</a>
 <span th:if="${listings.totalPages > 0}" th:text="|Trang ${listings.number + 1} / ${listings.totalPages}|"></span>
-<a th:if="${listings.hasNext()}" th:href="@{/listings(keyword=${keyword},district=${district},province=${province},ward=${ward},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number + 1})}">Trang tiếp</a>
+<a th:if="${listings.hasNext()}" th:href="@{/listings(keyword=${keyword},district=${district},province=${province},ward=${ward},category=${category},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number + 1})}">Trang tiếp</a>
 </nav>
 </main></body></html>

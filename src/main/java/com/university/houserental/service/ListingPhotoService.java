@@ -38,7 +38,7 @@ public class ListingPhotoService {
     @Transactional
     public void upload(Long listingId, String email, MultipartFile file) {
         Listing listing = ownedListing(listingId, email);
-        if (!listing.getStatus().equals("AVAILABLE")) throw new ResponseStatusException(HttpStatus.CONFLICT, "Tin đã ẩn");
+        if (listing.getStatus().equals("ARCHIVED")) throw new ResponseStatusException(HttpStatus.CONFLICT, "Tin đã ẩn");
         if (photos.countByListingId(listingId) >= 5) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Mỗi tin được tải tối đa 5 ảnh");
         }
@@ -92,6 +92,14 @@ public class ListingPhotoService {
     public ListingPhoto publicPhoto(Long id) {
         ListingPhoto photo = photos.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
         if (!photo.getListing().getStatus().equals("AVAILABLE")) throw new ResponseStatusException(HttpStatus.NOT_FOUND);
+        return photo;
+    }
+
+    @Transactional(readOnly = true)
+    public ListingPhoto privatePhoto(Long id, String email, boolean admin) {
+        ListingPhoto photo = photos.findById(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!admin && !photo.getListing().getOwner().getEmail().equalsIgnoreCase(email))
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN);
         return photo;
     }
 

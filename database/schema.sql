@@ -95,6 +95,7 @@ CREATE TABLE `listings` (
   `address` varchar(250) COLLATE utf8mb4_unicode_ci NOT NULL,
   `area` int NOT NULL,
   `bedrooms` int NOT NULL,
+  `category` varchar(20) NOT NULL DEFAULT 'OTHER',
   `created_at` datetime(6) NOT NULL,
   `description` varchar(3000) COLLATE utf8mb4_unicode_ci NOT NULL,
   `district` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
@@ -105,7 +106,7 @@ CREATE TABLE `listings` (
   PRIMARY KEY (`id`),
   KEY `FKjxs9vqps20et00d6venvgfqyg` (`owner_id`),
   CONSTRAINT `FKjxs9vqps20et00d6venvgfqyg` FOREIGN KEY (`owner_id`) REFERENCES `accounts` (`id`),
-  CONSTRAINT `ck_listings_values` CHECK (`monthly_rent` >= 1 and `bedrooms` between 0 and 100 and `area` between 1 and 100000 and `status` in ('AVAILABLE','ARCHIVED'))
+  CONSTRAINT `ck_listings_values` CHECK (`monthly_rent` >= 1 and `bedrooms` between 0 and 100 and `area` between 1 and 100000 and `status` in ('AVAILABLE','ARCHIVED','PENDING','REJECTED'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;

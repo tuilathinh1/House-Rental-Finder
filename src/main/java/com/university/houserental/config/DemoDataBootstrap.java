@@ -2,6 +2,7 @@ package com.university.houserental.config;
 
 import com.university.houserental.entity.Account;
 import com.university.houserental.entity.Listing;
+import com.university.houserental.entity.ListingPhoto;
 import com.university.houserental.entity.ViewingRequest;
 import com.university.houserental.entity.Review;
 import com.university.houserental.entity.Amenity;
@@ -9,6 +10,7 @@ import com.university.houserental.entity.Favorite;
 import com.university.houserental.entity.Notification;
 import com.university.houserental.repository.AccountRepository;
 import com.university.houserental.repository.ListingRepository;
+import com.university.houserental.repository.ListingPhotoRepository;
 import com.university.houserental.repository.AmenityRepository;
 import com.university.houserental.repository.ViewingRequestRepository;
 import com.university.houserental.repository.ReviewRepository;
@@ -37,6 +39,7 @@ public class DemoDataBootstrap implements ApplicationRunner {
     private static final String TENANT_EMAIL = "demo-tenant@example.com";
     private final AccountRepository accounts;
     private final ListingRepository listings;
+    private final ListingPhotoRepository photos;
     private final AmenityRepository amenities;
     private final ViewingRequestRepository viewings;
     private final ReviewRepository reviews;
@@ -45,12 +48,13 @@ public class DemoDataBootstrap implements ApplicationRunner {
     private final PasswordEncoder passwords;
     private final String demoPassword;
 
-    public DemoDataBootstrap(AccountRepository accounts, ListingRepository listings, AmenityRepository amenities,
+    public DemoDataBootstrap(AccountRepository accounts, ListingRepository listings, ListingPhotoRepository photos, AmenityRepository amenities,
                              ViewingRequestRepository viewings, ReviewRepository reviews, FavoriteRepository favorites,
                              NotificationRepository notifications, PasswordEncoder passwords,
-                             @Value("${DEMO_PASSWORD:}") String demoPassword) {
+                             @Value("${DEMO_PASSWORD:demo1234}") String demoPassword) {
         this.accounts = accounts;
         this.listings = listings;
+        this.photos = photos;
         this.amenities = amenities;
         this.viewings = viewings;
         this.reviews = reviews;
@@ -66,9 +70,12 @@ public class DemoDataBootstrap implements ApplicationRunner {
         if (accounts.existsByEmailIgnoreCase(OWNER_EMAIL) || accounts.existsByEmailIgnoreCase(TENANT_EMAIL)) {
             return;
         }
-        if (demoPassword.isBlank() || demoPassword.length() < 12
+        if (demoPassword.isBlank() || demoPassword.length() < 8
                 || demoPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
-            throw new IllegalStateException("DEMO_PASSWORD must have at least 12 characters and at most 72 UTF-8 bytes");
+            throw new IllegalStateException("DEMO_PASSWORD must have at least 8 characters and at most 72 UTF-8 bytes");
+        }
+        if (accounts.existsByEmailIgnoreCase("demo-admin@example.com")) {
+            throw new IllegalStateException("Demo email already exists; use a separate empty database");
         }
         for (int i = 1; i <= 19; i++) {
             if (accounts.existsByEmailIgnoreCase("demo-owner-" + i + "@example.com")) {
@@ -81,8 +88,11 @@ public class DemoDataBootstrap implements ApplicationRunner {
             }
         }
         String hash = passwords.encode(demoPassword);
+        accounts.save(new Account("Quản trị viên mẫu", "demo-admin@example.com", hash, "ADMIN"));
         List<Account> owners = new ArrayList<>();
-        owners.add(accounts.save(new Account("Chủ nhà mẫu", OWNER_EMAIL, hash, "LANDLORD")));
+        Account demoOwner = new Account("Chủ nhà mẫu", OWNER_EMAIL, hash, "LANDLORD");
+        demoOwner.updateProfile("Chủ nhà mẫu", "0900000000");
+        owners.add(accounts.save(demoOwner));
         for (int i = 1; i <= 19; i++) {
             owners.add(accounts.save(new Account("Chủ nhà mẫu " + i, "demo-owner-" + i + "@example.com", hash, "LANDLORD")));
         }
@@ -95,6 +105,8 @@ public class DemoDataBootstrap implements ApplicationRunner {
             tenants.add(accounts.save(new Account(name, "demo-tenant-" + (i + 1) + "@example.com", hash, "TENANT")));
         }
         List<String> districts = List.of("Phường Thủ Đức", "Phường Bình Thạnh", "Phường Tân Thuận", "Phường Tân Bình", "Phường Gò Vấp");
+        List<String> streets = List.of("Võ Văn Ngân", "Bùi Đình Túy", "Bến Nghé", "Cộng Hòa", "Nguyễn Oanh");
+        List<byte[]> demoPhotos = List.of(loadDemoPhoto(1), loadDemoPhoto(2), loadDemoPhoto(3));
         List<String> types = List.of("Phòng trọ", "Căn hộ mini", "Studio", "Nhà nhỏ");
         List<String> contexts = List.of("gần trường học", "gần công viên", "khu dân cư yên tĩnh", "gần chợ", "gần tuyến xe buýt");
         List<String> descriptions = List.of("Phòng có cửa sổ, giờ giấc linh hoạt và khu vực để xe.",
@@ -118,9 +130,11 @@ public class DemoDataBootstrap implements ApplicationRunner {
             int area = 20 + (i % 15) * 3;
             Listing listing = listings.save(new Listing(owners.get(i % owners.size()),
                     type + " " + contexts.get((i / 4) % contexts.size()), district,
-                    (i + 1) + " đường Mẫu " + (i % 8 + 1) + ", " + district + ", Thành phố Hồ Chí Minh", BigDecimal.valueOf(price),
+                    "Đường " + streets.get(i % streets.size()) + ", " + district + ", Thành phố Hồ Chí Minh (địa chỉ minh họa)", BigDecimal.valueOf(price),
                     bedrooms, area, descriptions.get(i % descriptions.size()) + " Dữ liệu minh họa.",
                     now.minusDays(70)));
+            listing.setCategory(List.of("ROOM", "APARTMENT", "APARTMENT", "HOUSE").get(i % 4));
+            photos.save(new ListingPhoto(listing, "image/jpeg", demoPhotos.get(i % demoPhotos.size())));
             listing.setAmenities(Set.of(availableAmenities.get(i % 5), availableAmenities.get((i + 2) % 5)));
             demoListings.add(listing);
             LocalDateTime pastViewing = now.minusDays(30 + i % 20).plusHours((i / 20) * 2L);
@@ -154,6 +168,15 @@ public class DemoDataBootstrap implements ApplicationRunner {
             ViewingRequest cancelled = new ViewingRequest(demoListings.get(i + 10), tenants.get(i), now.plusDays(i + 4), "Xin xem nhà.");
             cancelled.cancelByTenant();
             viewings.save(cancelled);
+        }
+    }
+
+    private byte[] loadDemoPhoto(int number) {
+        var resource = new org.springframework.core.io.ClassPathResource("demo-images/demo-" + number + ".jpg");
+        try (var stream = resource.getInputStream()) {
+            return stream.readAllBytes();
+        } catch (java.io.IOException ex) {
+            throw new IllegalStateException("Không thể đọc ảnh demo " + number, ex);
         }
     }
 }

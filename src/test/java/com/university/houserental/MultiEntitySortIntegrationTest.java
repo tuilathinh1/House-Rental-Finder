@@ -42,7 +42,7 @@ class MultiEntitySortIntegrationTest {
         ListingForm form = new ListingForm();
         form.setTitle("Căn hộ"); form.setDistrict("Quận 1"); form.setAddress("Đường A");
         form.setMonthlyRent(new BigDecimal("4000000")); form.setBedrooms(1); form.setArea(25); form.setDescription("Nhà sáng");
-        var listing = listings.create(form, "sort-owner@example.com");
+        var listing = createApproved(form, "sort-owner@example.com");
         var firstTenant = accountRepository.findByEmailIgnoreCase("sort-a@example.com").orElseThrow();
         var secondTenant = accountRepository.findByEmailIgnoreCase("sort-b@example.com").orElseThrow();
         LocalDateTime base = LocalDateTime.now().plusDays(5).withNano(0);
@@ -71,5 +71,11 @@ class MultiEntitySortIntegrationTest {
     private void register(String email, String role) {
         RegistrationForm form = new RegistrationForm(); form.setName("Người dùng");
         form.setEmail(email); form.setPassword("password123"); form.setRole(role); accounts.register(form);
+    }
+    @Autowired com.university.houserental.repository.ListingRepository fixtureListings;
+    private com.university.houserental.entity.Listing createApproved(com.university.houserental.dto.ListingForm form, String owner) {
+        var listing = listings.create(form, owner);
+        listing.approve();
+        return fixtureListings.save(listing);
     }
 }

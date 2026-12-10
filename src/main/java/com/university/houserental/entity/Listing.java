@@ -10,7 +10,7 @@ import org.hibernate.annotations.Check;
 
 @Entity
 @Table(name = "listings")
-@Check(name = "ck_listings_values", constraints = "monthly_rent >= 1 and bedrooms between 0 and 100 and area between 1 and 100000 and status in ('AVAILABLE','ARCHIVED')")
+@Check(name = "ck_listings_values", constraints = "monthly_rent >= 1 and bedrooms between 0 and 100 and area between 1 and 100000 and status in ('AVAILABLE','ARCHIVED','PENDING','REJECTED')")
 public class Listing {
     @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
@@ -30,6 +30,8 @@ public class Listing {
     private int area;
     @Column(nullable = false, length = 20)
     private String status = "AVAILABLE";
+    @Column(nullable = false, length = 20)
+    private String category = "OTHER";
     @Column(nullable = false, length = 3000)
     private String description;
     @Column(nullable = false)
@@ -74,6 +76,15 @@ public class Listing {
     public void archive() {
         this.status = "ARCHIVED";
     }
+    public void submitForReview() { this.status = "PENDING"; }
+    public void approve() { this.status = "AVAILABLE"; }
+    public void reject() { this.status = "REJECTED"; }
+    public void setCategory(String category) { this.category = category; }
+    public String getCategory() { return category; }
+    public String getCategoryLabel() {
+        return switch (category) { case "ROOM" -> "Phòng trọ"; case "APARTMENT" -> "Căn hộ";
+            case "HOUSE" -> "Nhà nguyên căn"; default -> "Khác"; };
+    }
     public void setAmenities(Set<Amenity> amenities) {
         this.amenities.clear();
         this.amenities.addAll(amenities);
@@ -88,6 +99,10 @@ public class Listing {
     public int getBedrooms() { return bedrooms; }
     public int getArea() { return area; }
     public String getStatus() { return status; }
+    public String getStatusLabel() {
+        return switch (status) { case "PENDING" -> "Chờ duyệt"; case "REJECTED" -> "Bị từ chối";
+            case "AVAILABLE" -> "Đang hiển thị"; case "ARCHIVED" -> "Đã ẩn"; default -> status; };
+    }
     public String getDescription() { return description; }
     public LocalDateTime getCreatedAt() { return createdAt; }
 }

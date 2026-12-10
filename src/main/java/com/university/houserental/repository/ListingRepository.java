@@ -35,6 +35,7 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
             and (:district is null or lower(l.district) like lower(concat('%', :district, '%')) or lower(l.address) like lower(concat('%', :district, '%')))
             and (:province is null or lower(l.district) like lower(concat('%', :province, '%')) or lower(l.address) like lower(concat('%', :province, '%')))
             and (:ward is null or lower(l.district) like lower(concat('%', :ward, '%')) or lower(l.address) like lower(concat('%', :ward, '%')))
+            and (:category is null or l.category = :category)
             and (:keyword is null or lower(l.title) like lower(concat('%', :keyword, '%')))
             and (:minRent is null or l.monthlyRent >= :minRent)
             and (:maxRent is null or l.monthlyRent <= :maxRent)
@@ -43,7 +44,7 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
             and (:amenityId is null or exists (select a.id from l.amenities a where a.id = :amenityId))
             """)
     Page<Listing> searchWithLocation(@Param("keyword") String keyword, @Param("district") String district,
-            @Param("province") String province, @Param("ward") String ward,
+            @Param("province") String province, @Param("ward") String ward, @Param("category") String category,
             @Param("minRent") BigDecimal minRent, @Param("maxRent") BigDecimal maxRent,
             @Param("minBedrooms") Integer minBedrooms, @Param("minArea") Integer minArea,
             @Param("amenityId") Long amenityId, Pageable pageable);
@@ -61,6 +62,8 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
             @Param("minRent") BigDecimal minRent, @Param("maxRent") BigDecimal maxRent, Pageable page);
 
     List<Listing> findByOwnerEmailIgnoreCaseOrderByCreatedAtDesc(String email);
+    @EntityGraph(attributePaths = "owner")
+    List<Listing> findByStatusOrderByCreatedAtDesc(String status);
     long countByStatus(String status);
 
     @EntityGraph(attributePaths = "amenities")

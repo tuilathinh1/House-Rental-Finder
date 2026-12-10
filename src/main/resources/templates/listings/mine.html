@@ -4,10 +4,11 @@
 <body><main>
 <nav><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/listings/new}">Đăng tin mới</a> · <a th:href="@{/listings/export}">Xuất CSV</a></nav>
 <h1>Tin của tôi</h1>
+<p th:if="${param.submitted}">Đã gửi tin. Tin sẽ hiển thị sau khi quản trị viên duyệt.</p>
 <form class="filters" method="get" th:action="@{/listings/mine}">
 <label>Tên tin <input name="keyword" th:value="${keyword}" maxlength="160"></label>
 <label>Khu vực <input name="district" th:value="${district}" maxlength="120"></label>
-<label>Trạng thái <select name="status"><option value="">Tất cả</option><option value="AVAILABLE" th:selected="${status == 'AVAILABLE'}">Đang hiển thị</option><option value="ARCHIVED" th:selected="${status == 'ARCHIVED'}">Đã ẩn</option></select></label>
+<label>Trạng thái <select name="status"><option value="">Tất cả</option><option value="PENDING" th:selected="${status == 'PENDING'}">Chờ duyệt</option><option value="REJECTED" th:selected="${status == 'REJECTED'}">Bị từ chối</option><option value="AVAILABLE" th:selected="${status == 'AVAILABLE'}">Đang hiển thị</option><option value="ARCHIVED" th:selected="${status == 'ARCHIVED'}">Đã ẩn</option></select></label>
 <label>Giá tối thiểu (VND) <input type="number" name="minRent" min="0" th:value="${minRent}"></label>
 <label>Giá tối đa (VND) <input type="number" name="maxRent" min="0" th:value="${maxRent}"></label>
 <label>Sắp xếp <select name="order"><option value="newest" th:selected="${order == 'newest'}">Mới nhất</option><option value="priceAsc" th:selected="${order == 'priceAsc'}">Giá tăng dần</option><option value="priceDesc" th:selected="${order == 'priceDesc'}">Giá giảm dần</option></select></label>
@@ -19,8 +20,9 @@
 <p th:if="${listings.empty}">Không có tin phù hợp.</p>
 <article th:each="listing : ${listings.content}">
 <h2 th:text="${listing.title}"></h2>
-<p th:text="|${listing.district} · ${listing.monthlyRent} VND/tháng · ${listing.status}|"></p>
-<div th:if="${listing.status == 'AVAILABLE'}">
+<p th:text="|Loại nhà: ${listing.categoryLabel}|"></p>
+<p th:text="|${listing.district} · ${listing.monthlyRent} VND/tháng · ${listing.statusLabel}|"></p>
+<div th:if="${listing.status != 'ARCHIVED'}">
 <a th:href="@{/listings/{id}/edit(id=${listing.id})}">Sửa tin</a>
 <a th:href="@{/listings/{id}/photos(id=${listing.id})}">Quản lý ảnh</a>
 <form th:action="@{/listings/{id}/archive(id=${listing.id})}" method="post" data-confirm="Ẩn tin này khỏi kết quả tìm kiếm?">

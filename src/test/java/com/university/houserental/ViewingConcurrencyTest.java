@@ -41,7 +41,7 @@ class ViewingConcurrencyTest {
         form.setTitle("Nhà gần công viên"); form.setDistrict("Quận 1"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("5000000")); form.setBedrooms(1); form.setArea(30);
         form.setDescription("Nhà đầy đủ ánh sáng");
-        Long listingId = listings.create(form, "race-owner@example.com").getId();
+        Long listingId = createApproved(form, "race-owner@example.com").getId();
         LocalDateTime time = LocalDateTime.now().plusDays(3).withNano(0);
         viewings.request(listingId, "race-a@example.com", time, "");
         viewings.request(listingId, "race-b@example.com", time, "");
@@ -74,7 +74,7 @@ class ViewingConcurrencyTest {
         form.setTitle("Phòng gần bến xe"); form.setDistrict("Quận 1"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("5000000")); form.setBedrooms(1); form.setArea(30);
         form.setDescription("Phòng sáng");
-        Long listingId = listings.create(form, owner).getId();
+        Long listingId = createApproved(form, owner).getId();
         LocalDateTime time = LocalDateTime.now().plusDays(3).withNano(123456789);
         var pool = Executors.newFixedThreadPool(2);
         CountDownLatch ready = new CountDownLatch(2);
@@ -117,8 +117,8 @@ class ViewingConcurrencyTest {
         form.setTitle("Nhà gần trường"); form.setDistrict("Quận 1"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("5000000")); form.setBedrooms(1); form.setArea(30);
         form.setDescription("Nhà đủ ánh sáng");
-        Long firstListing = listings.create(form, owner).getId();
-        Long secondListing = listings.create(form, owner).getId();
+        Long firstListing = createApproved(form, owner).getId();
+        Long secondListing = createApproved(form, owner).getId();
         LocalDateTime time = LocalDateTime.now().plusDays(3).withNano(0);
         viewings.request(firstListing, "calendar-a@example.com", time, "");
         viewings.request(secondListing, "calendar-b@example.com", time, "");
@@ -148,7 +148,7 @@ class ViewingConcurrencyTest {
                 .filter(v -> v.getRequestedAt().equals(time.plusHours(1))).findFirst().orElseThrow().getId();
         viewings.respond(boundary, owner, "CONFIRMED");
         register("calendar-other@example.com", "LANDLORD");
-        Long otherListing = listings.create(form, "calendar-other@example.com").getId();
+        Long otherListing = createApproved(form, "calendar-other@example.com").getId();
         viewings.request(otherListing, "calendar-a@example.com", time, "");
         Long otherRequest = viewings.tenantRequests("calendar-a@example.com").stream()
                 .filter(v -> v.getListing().getId().equals(otherListing)).findFirst().orElseThrow().getId();
@@ -199,7 +199,7 @@ class ViewingConcurrencyTest {
         form.setTitle("Phòng có ảnh"); form.setDistrict("Quận 1"); form.setAddress("1 Đường A");
         form.setMonthlyRent(new BigDecimal("5000000")); form.setBedrooms(1); form.setArea(30);
         form.setDescription("Phòng đủ ánh sáng");
-        Long listingId = listings.create(form, owner).getId();
+        Long listingId = createApproved(form, owner).getId();
         ByteArrayOutputStream bytes = new ByteArrayOutputStream();
         assertTrue(ImageIO.write(new BufferedImage(2, 2, BufferedImage.TYPE_INT_RGB), "png", bytes));
         byte[] image = bytes.toByteArray();
@@ -258,5 +258,11 @@ class ViewingConcurrencyTest {
         RegistrationForm form = new RegistrationForm();
         form.setName("Người dùng"); form.setEmail(email); form.setPassword("password123"); form.setRole(role);
         accounts.register(form);
+    }
+    @Autowired com.university.houserental.repository.ListingRepository fixtureListings;
+    private com.university.houserental.entity.Listing createApproved(com.university.houserental.dto.ListingForm form, String owner) {
+        var listing = listings.create(form, owner);
+        listing.approve();
+        return fixtureListings.save(listing);
     }
 }

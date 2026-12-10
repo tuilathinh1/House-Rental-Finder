@@ -44,7 +44,7 @@ class ReviewFlowIntegrationTest {
         form.setTitle("Căn hộ mẫu"); form.setDistrict("Thủ Đức"); form.setAddress("Đường A");
         form.setMonthlyRent(new BigDecimal("4000000")); form.setBedrooms(1); form.setArea(25);
         form.setDescription("Căn hộ sáng");
-        var listing = listings.create(form, "review-owner@example.com");
+        var listing = createApproved(form, "review-owner@example.com");
         var tenant = accountRepository.findByEmailIgnoreCase("review-tenant@example.com").orElseThrow();
         ViewingRequest viewing = new ViewingRequest(listing, tenant, LocalDateTime.now().minusDays(1), "");
         viewing.respond("CONFIRMED");
@@ -88,5 +88,11 @@ class ReviewFlowIntegrationTest {
         RegistrationForm form = new RegistrationForm();
         form.setName("Người dùng mẫu"); form.setEmail(email); form.setPassword("password123"); form.setRole(role);
         accounts.register(form);
+    }
+    @Autowired com.university.houserental.repository.ListingRepository fixtureListings;
+    private com.university.houserental.entity.Listing createApproved(com.university.houserental.dto.ListingForm form, String owner) {
+        var listing = listings.create(form, owner);
+        listing.approve();
+        return fixtureListings.save(listing);
     }
 }

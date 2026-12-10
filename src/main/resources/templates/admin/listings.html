@@ -1,0 +1,8 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Duyệt tin</title><link rel="stylesheet" th:href="@{/css/app.css}"></head><body><main>
+<nav><a th:href="@{/admin}">Trang quản trị</a></nav><h1>Tin chờ duyệt</h1>
+<p th:if="${listings.empty}">Không có tin chờ duyệt.</p>
+<article th:each="listing : ${listings}"><h2 th:text="${listing.title}"></h2><img th:if="${photoIds.containsKey(listing.id)}" class="listing-image" th:src="@{/private-photos/{id}(id=${photoIds.get(listing.id)})}" alt="Ảnh tin chờ duyệt"><p th:text="|Chủ nhà: ${listing.owner.name} · ${listing.district} · ${listing.address}|"></p><p th:text="|Giá: ${listing.monthlyRent} VND/tháng · Diện tích: ${listing.area} m²|"></p><p th:text="${listing.description}"></p>
+<form th:action="@{/admin/listings/{id}/approve(id=${listing.id})}" method="post"><button>Duyệt tin</button></form>
+<form th:action="@{/admin/listings/{id}/reject(id=${listing.id})}" method="post"><button>Từ chối</button></form></article>
+</main></body></html>

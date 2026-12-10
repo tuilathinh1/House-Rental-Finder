@@ -31,17 +31,26 @@ class DemoDataBootstrapTest {
     @Autowired NotificationRepository notifications;
     @Autowired JdbcTemplate jdbc;
     @Autowired ListingService listingService;
+    @Autowired com.university.houserental.repository.ListingPhotoRepository photos;
+    @Autowired com.university.houserental.service.ListingPhotoService photoService;
 
     @Test
     void seedIsRepeatableWithoutDuplicatingData() throws Exception {
         assertEquals(100, listings.count());
+        assertEquals(100, photos.count());
+        assertEquals(3, jdbc.queryForObject("select count(distinct octet_length(data)) from listing_photos", Integer.class));
+        var preview = photos.findFirstPhotos(java.util.List.of(listings.findAll().get(0).getId()));
+        assertEquals("image/jpeg", photoService.publicPhoto(preview.get(0).getPhotoId()).getContentType());
         assertEquals(100, listingService.search(null, null, "Thành phố Hồ Chí Minh", null,
                 null, null, null, null, null, PageRequest.of(0, 10)).getTotalElements());
         assertEquals(20, listingService.search(null, null, "Thành phố Hồ Chí Minh", "Phường Thủ Đức",
                 null, null, null, null, null, PageRequest.of(0, 10)).getTotalElements());
+        assertEquals(20, listingService.search(null, "Võ Văn Ngân", "Thành phố Hồ Chí Minh", "Phường Thủ Đức",
+                null, null, null, null, null, PageRequest.of(0, 10)).getTotalElements());
         assertTrue(accounts.findByEmailIgnoreCase("demo-owner@example.com").isPresent());
         assertTrue(accounts.findByEmailIgnoreCase("demo-tenant@example.com").isPresent());
-        assertEquals(121, accounts.count());
+        assertTrue(accounts.findByEmailIgnoreCase("demo-admin@example.com").isPresent());
+        assertEquals(122, accounts.count());
         assertEquals(160, viewings.count());
         assertEquals(0, jdbc.queryForObject("select count(*) from viewing_requests where created_at is null or created_at >= requested_at", Integer.class));
         assertEquals(0, jdbc.queryForObject("select count(*) from viewing_requests v join listings l on v.listing_id = l.id where v.created_at < l.created_at", Integer.class));
@@ -67,8 +76,9 @@ class DemoDataBootstrapTest {
                 """, Integer.class));
         assertEquals(100, jdbc.queryForObject("select count(*) from reviews where cleanliness between 1 and 5 and accuracy between 1 and 5", Integer.class));
         bootstrap.run(null);
+        assertEquals(100, photos.count());
         assertEquals(100, listings.count());
-        assertEquals(121, accounts.count());
+        assertEquals(122, accounts.count());
         assertEquals(160, viewings.count());
         assertEquals(100, reviews.count());
         assertEquals(20, favorites.count());

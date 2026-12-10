@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="|${listing.title} · House Rental Finder|">Chi tiết nhà</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="|${listing.title} · House Rental Finder|">Chi tiết nhà</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/photo-gallery.js}" defer></script></head>
 <body><main>
 <nav aria-label="Điều hướng"><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/listings}">Tìm nhà</a></nav>
 <article>
@@ -11,7 +11,8 @@
 <h2>Tiện ích</h2><p th:if="${listing.amenities.empty}">Chưa có tiện ích được chọn.</p>
 <ul th:unless="${listing.amenities.empty}"><li th:each="amenity : ${listing.amenities}" th:text="${amenity}"></li></ul>
 <h2>Ảnh nhà</h2><p th:if="${photoIds.empty}">Chưa có ảnh cho tin này.</p>
-<div class="photo-gallery"><img th:each="photoId, state : ${photoIds}" class="listing-image" th:src="@{/photos/{id}(id=${photoId})}" th:alt="|Ảnh ${state.count} của ${listing.title}|" loading="lazy"></div>
+<div th:unless="${photoIds.empty}"><img id="main-photo" class="listing-image" th:src="@{/photos/{id}(id=${photoIds[0]})}" alt="Ảnh nhà được chọn"><div class="photo-gallery"><button type="button" class="photo-choice" th:each="photoId, state : ${photoIds}" th:attr="data-photo=@{/photos/{id}(id=${photoId})},aria-label=|Xem ảnh ${state.count}|"><img class="listing-image" th:src="@{/photos/{id}(id=${photoId})}" th:alt="|Ảnh ${state.count}|"></button></div></div>
+<h2>Liên hệ chủ nhà</h2><p th:if="${listing.ownerName != null}" th:text="${listing.ownerName}"></p><p th:if="${listing.ownerPhone != null and !listing.ownerPhone.isBlank()}"><a th:href="|tel:${listing.ownerPhone}|" th:text="${listing.ownerPhone}"></a></p><p th:if="${listing.ownerPhone == null or listing.ownerPhone.isBlank()}">Chủ nhà chưa cung cấp số điện thoại.</p>
 <p><a th:href="@{/viewings/new(listingId=${listing.id})}">Yêu cầu xem nhà</a> · <a th:href="@{/listings/{id}/reviews(id=${listing.id})}">Xem đánh giá</a></p>
 <form th:action="@{/favorites/{id}(id=${listing.id})}" method="post"><button>Lưu tin yêu thích</button></form>
 </article></main></body></html>

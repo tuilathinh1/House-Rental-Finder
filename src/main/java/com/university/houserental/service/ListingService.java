@@ -62,6 +62,13 @@ public class ListingService {
     public Page<Listing> search(String keyword, String district, String province, String ward,
                                 BigDecimal minRent, BigDecimal maxRent, Integer minBedrooms, Integer minArea,
                                 Long amenityId, Pageable page) {
+        return search(keyword, district, province, ward, null, minRent, maxRent, minBedrooms, minArea, amenityId, page);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Listing> search(String keyword, String district, String province, String ward, String category,
+                                BigDecimal minRent, BigDecimal maxRent, Integer minBedrooms, Integer minArea,
+                                Long amenityId, Pageable page) {
         if ((minRent != null && minRent.signum() < 0) || (maxRent != null && maxRent.signum() < 0)
                 || (minRent != null && maxRent != null && minRent.compareTo(maxRent) > 0)
                 || (minBedrooms != null && minBedrooms < 0) || (minArea != null && minArea < 0)
@@ -76,9 +83,10 @@ public class ListingService {
         String districtFilter = district == null || district.isBlank() ? null : district.strip();
         String provinceFilter = locationName(province);
         String wardFilter = locationName(ward);
-        Page<Listing> result = provinceFilter == null && wardFilter == null
+        String categoryFilter = category == null || category.isBlank() ? null : validCategory(category);
+        Page<Listing> result = provinceFilter == null && wardFilter == null && categoryFilter == null
                 ? listings.search(titleFilter, districtFilter, minRent, maxRent, minBedrooms, minArea, amenityId, page)
-                : listings.searchWithLocation(titleFilter, districtFilter, provinceFilter, wardFilter,
+                : listings.searchWithLocation(titleFilter, districtFilter, provinceFilter, wardFilter, categoryFilter,
                     minRent, maxRent, minBedrooms, minArea, amenityId, page);
         result.getContent().forEach(listing -> listing.getAmenities().size());
         return result;
@@ -96,7 +104,8 @@ public class ListingService {
                 .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Tin không tồn tại hoặc đã ẩn"));
         List<String> amenityNames = listing.getAmenities().stream().map(Amenity::getName).sorted().toList();
         return new ListingDetails(listing.getId(), listing.getTitle(), listing.getDistrict(), listing.getAddress(),
-                listing.getMonthlyRent(), listing.getBedrooms(), listing.getArea(), listing.getDescription(), amenityNames);
+                listing.getMonthlyRent(), listing.getBedrooms(), listing.getArea(), listing.getDescription(), amenityNames,
+                listing.getOwner().getName(), listing.getOwner().getPhone());
     }
 
     @Transactional(readOnly = true)
@@ -110,6 +119,8 @@ public class ListingService {
         Listing listing = listings.save(new Listing(owner, form.getTitle().strip(), form.getDistrict().strip(),
                 form.getAddress().strip(), form.getMonthlyRent(), form.getBedrooms(), form.getArea(),
                 form.getDescription().strip()));
+        listing.setCategory(validCategory(form.getCategory()));
+        listing.submitForReview();
         listing.setAmenities(resolveAmenities(form.getAmenityIds()));
         audit.record(email, "CREATE", "LISTING", listing.getId());
         return listing;
@@ -124,7 +135,7 @@ public class ListingService {
     public Page<Listing> searchOwned(String email, String keyword, String district, String status,
                                      BigDecimal minRent, BigDecimal maxRent, Pageable page) {
         if ((keyword != null && keyword.length() > 160) || (district != null && district.length() > 120)
-                || (status != null && !status.isBlank() && !List.of("AVAILABLE", "ARCHIVED").contains(status))
+                || (status != null && !status.isBlank() && !List.of("AVAILABLE", "ARCHIVED", "PENDING", "REJECTED").contains(status))
                 || (minRent != null && minRent.signum() < 0) || (maxRent != null && maxRent.signum() < 0)
                 || (minRent != null && maxRent != null && minRent.compareTo(maxRent) > 0)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bộ lọc tin không hợp lệ");
@@ -139,6 +150,7 @@ public class ListingService {
         Listing listing = ownedListing(id, email);
         ListingForm form = new ListingForm();
         form.setTitle(listing.getTitle());
+        form.setCategory(listing.getCategory());
         form.setDistrict(listing.getDistrict());
         form.setAddress(listing.getAddress());
         form.setMonthlyRent(listing.getMonthlyRent());
@@ -152,13 +164,36 @@ public class ListingService {
     @Transactional
     public void update(Long id, ListingForm form, String email) {
         Listing listing = ownedListing(id, email);
-        if (!listing.getStatus().equals("AVAILABLE")) {
+        if (listing.getStatus().equals("ARCHIVED")) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "Tin đã được lưu trữ");
         }
         listing.update(form.getTitle().strip(), form.getDistrict().strip(), form.getAddress().strip(),
                 form.getMonthlyRent(), form.getBedrooms(), form.getArea(), form.getDescription().strip());
+        listing.setCategory(validCategory(form.getCategory()));
+        if (listing.getStatus().equals("REJECTED")) listing.submitForReview();
         listing.setAmenities(resolveAmenities(form.getAmenityIds()));
         audit.record(email, "UPDATE", "LISTING", listing.getId());
+    }
+
+    private String validCategory(String value) {
+        if (value == null || value.isBlank()) return "OTHER";
+        if (!List.of("ROOM", "APARTMENT", "HOUSE", "OTHER").contains(value))
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Loại nhà không hợp lệ");
+        return value;
+    }
+
+    @Transactional(readOnly = true)
+    public List<Listing> pendingListings() {
+        return listings.findByStatusOrderByCreatedAtDesc("PENDING");
+    }
+
+    @Transactional
+    public void moderate(Long id, boolean approve, String adminEmail) {
+        Listing listing = listings.findForUpdate(id).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
+        if (!"PENDING".equals(listing.getStatus())) throw new ResponseStatusException(HttpStatus.CONFLICT, "Tin không chờ duyệt");
+        if (approve) listing.approve(); else listing.reject();
+        audit.record(adminEmail, approve ? "APPROVE" : "REJECT", "LISTING", id);
+        notifications.send(listing.getOwner(), "Tin " + listing.getTitle() + (approve ? " đã được duyệt." : " đã bị từ chối; bạn có thể sửa và gửi lại."));
     }
 
     @Transactional
