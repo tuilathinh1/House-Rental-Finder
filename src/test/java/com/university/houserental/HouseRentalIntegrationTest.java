@@ -55,6 +55,25 @@ class HouseRentalIntegrationTest {
     @Autowired JdbcTemplate jdbc;
 
     @Test
+    void filtersListingsByProvinceWardAndStreetTogether() {
+        register("location-owner@example.com", "LANDLORD");
+        ListingForm form = new ListingForm();
+        form.setTitle("Nhà mẫu");
+        form.setDistrict("Phường Bến Nghé");
+        form.setAddress("10 Đường Nguyễn Huệ, Phường Bến Nghé, Thành phố Hồ Chí Minh");
+        form.setMonthlyRent(new BigDecimal("4000000"));
+        form.setBedrooms(1);
+        form.setArea(25);
+        form.setDescription("Nhà mẫu");
+        listings.create(form, "location-owner@example.com");
+        var page = PageRequest.of(0, 10);
+        assertEquals(1, listings.search(null, "Nguyễn Huệ", "Thành phố Hồ Chí Minh", "Phường Bến Nghé",
+                null, null, null, null, null, page).getTotalElements());
+        assertEquals(0, listings.search(null, "Nguyễn Huệ", "Thành phố Hà Nội", "Phường Bến Nghé",
+                null, null, null, null, null, page).getTotalElements());
+    }
+
+    @Test
     void registrationSearchAndViewingFlow() throws Exception {
         register("owner@example.com", "LANDLORD");
         register("tenant@example.com", "TENANT");

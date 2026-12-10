@@ -55,21 +55,39 @@ public class ListingService {
     @Transactional(readOnly = true)
     public Page<Listing> search(String keyword, String district, BigDecimal minRent, BigDecimal maxRent,
                                 Integer minBedrooms, Integer minArea, Long amenityId, Pageable page) {
+        return search(keyword, district, null, null, minRent, maxRent, minBedrooms, minArea, amenityId, page);
+    }
+
+    @Transactional(readOnly = true)
+    public Page<Listing> search(String keyword, String district, String province, String ward,
+                                BigDecimal minRent, BigDecimal maxRent, Integer minBedrooms, Integer minArea,
+                                Long amenityId, Pageable page) {
         if ((minRent != null && minRent.signum() < 0) || (maxRent != null && maxRent.signum() < 0)
                 || (minRent != null && maxRent != null && minRent.compareTo(maxRent) > 0)
                 || (minBedrooms != null && minBedrooms < 0) || (minArea != null && minArea < 0)
                 || (amenityId != null && amenityId <= 0)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Điều kiện tìm kiếm không hợp lệ");
         }
-        if ((keyword != null && keyword.length() > 160) || (district != null && district.length() > 120)) {
+        if ((keyword != null && keyword.length() > 160) || (district != null && district.length() > 120)
+                || (province != null && province.length() > 120) || (ward != null && ward.length() > 120)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Bộ lọc tìm kiếm quá dài");
         }
         String titleFilter = keyword == null || keyword.isBlank() ? null : keyword.strip();
         String districtFilter = district == null || district.isBlank() ? null : district.strip();
-        Page<Listing> result = listings.search(titleFilter, districtFilter, minRent, maxRent,
-                minBedrooms, minArea, amenityId, page);
+        String provinceFilter = locationName(province);
+        String wardFilter = locationName(ward);
+        Page<Listing> result = provinceFilter == null && wardFilter == null
+                ? listings.search(titleFilter, districtFilter, minRent, maxRent, minBedrooms, minArea, amenityId, page)
+                : listings.searchWithLocation(titleFilter, districtFilter, provinceFilter, wardFilter,
+                    minRent, maxRent, minBedrooms, minArea, amenityId, page);
         result.getContent().forEach(listing -> listing.getAmenities().size());
         return result;
+    }
+
+    private String locationName(String value) {
+        if (value == null || value.isBlank()) return null;
+        String normalized = value.strip().replaceFirst("(?iu)^(thành phố|tỉnh|phường|xã|đặc khu)\\s+", "").strip();
+        return normalized.isEmpty() ? null : normalized;
     }
 
     @Transactional(readOnly = true)

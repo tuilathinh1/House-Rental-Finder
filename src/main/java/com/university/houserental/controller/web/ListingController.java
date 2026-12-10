@@ -40,6 +40,8 @@ public class ListingController {
     @GetMapping
     public String search(@RequestParam(required = false) String keyword,
                          @RequestParam(required = false) String district,
+                         @RequestParam(required = false) String province,
+                         @RequestParam(required = false) String ward,
                          @RequestParam(required = false) BigDecimal minRent,
                          @RequestParam(required = false) BigDecimal maxRent,
                          @RequestParam(required = false) Integer minBedrooms,
@@ -54,12 +56,16 @@ public class ListingController {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Trang hoặc số kết quả không hợp lệ");
         }
         Sort sort = ListingSort.of(order, secondary);
-        Page<Listing> results = listings.search(keyword, district, minRent, maxRent, minBedrooms, minArea, amenityId,
-                PageRequest.of(page, size, sort));
+        PageRequest request = PageRequest.of(page, size, sort);
+        Page<Listing> results = (province == null || province.isBlank()) && (ward == null || ward.isBlank())
+                ? listings.search(keyword, district, minRent, maxRent, minBedrooms, minArea, amenityId, request)
+                : listings.search(keyword, district, province, ward, minRent, maxRent, minBedrooms, minArea, amenityId, request);
         model.addAttribute("listings", results);
         model.addAttribute("photoIds", photos.firstPhotos(results.getContent().stream().map(Listing::getId).toList()));
         model.addAttribute("keyword", keyword);
         model.addAttribute("district", district);
+        model.addAttribute("province", province);
+        model.addAttribute("ward", ward);
         model.addAttribute("minRent", minRent);
         model.addAttribute("maxRent", maxRent);
         model.addAttribute("minBedrooms", minBedrooms);

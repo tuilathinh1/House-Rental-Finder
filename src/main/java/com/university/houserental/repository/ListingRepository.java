@@ -16,7 +16,7 @@ import java.util.Optional;
 public interface ListingRepository extends JpaRepository<Listing, Long> {
     @Query("""
             select l from Listing l where l.status = 'AVAILABLE'
-            and (:district is null or lower(l.district) like lower(concat('%', :district, '%')))
+            and (:district is null or lower(l.district) like lower(concat('%', :district, '%')) or lower(l.address) like lower(concat('%', :district, '%')))
             and (:keyword is null or lower(l.title) like lower(concat('%', :keyword, '%')))
             and (:minRent is null or l.monthlyRent >= :minRent)
             and (:maxRent is null or l.monthlyRent <= :maxRent)
@@ -29,6 +29,24 @@ public interface ListingRepository extends JpaRepository<Listing, Long> {
                          @Param("minBedrooms") Integer minBedrooms, @Param("minArea") Integer minArea,
                          @Param("amenityId") Long amenityId,
                          Pageable pageable);
+
+    @Query("""
+            select l from Listing l where l.status = 'AVAILABLE'
+            and (:district is null or lower(l.district) like lower(concat('%', :district, '%')) or lower(l.address) like lower(concat('%', :district, '%')))
+            and (:province is null or lower(l.district) like lower(concat('%', :province, '%')) or lower(l.address) like lower(concat('%', :province, '%')))
+            and (:ward is null or lower(l.district) like lower(concat('%', :ward, '%')) or lower(l.address) like lower(concat('%', :ward, '%')))
+            and (:keyword is null or lower(l.title) like lower(concat('%', :keyword, '%')))
+            and (:minRent is null or l.monthlyRent >= :minRent)
+            and (:maxRent is null or l.monthlyRent <= :maxRent)
+            and (:minBedrooms is null or l.bedrooms >= :minBedrooms)
+            and (:minArea is null or l.area >= :minArea)
+            and (:amenityId is null or exists (select a.id from l.amenities a where a.id = :amenityId))
+            """)
+    Page<Listing> searchWithLocation(@Param("keyword") String keyword, @Param("district") String district,
+            @Param("province") String province, @Param("ward") String ward,
+            @Param("minRent") BigDecimal minRent, @Param("maxRent") BigDecimal maxRent,
+            @Param("minBedrooms") Integer minBedrooms, @Param("minArea") Integer minArea,
+            @Param("amenityId") Long amenityId, Pageable pageable);
 
     @Query("""
             select l from Listing l where lower(l.owner.email) = lower(:email)

@@ -7,6 +7,8 @@ import com.university.houserental.repository.ViewingRequestRepository;
 import com.university.houserental.repository.ReviewRepository;
 import com.university.houserental.repository.FavoriteRepository;
 import com.university.houserental.repository.NotificationRepository;
+import com.university.houserental.service.ListingService;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,10 +30,15 @@ class DemoDataBootstrapTest {
     @Autowired FavoriteRepository favorites;
     @Autowired NotificationRepository notifications;
     @Autowired JdbcTemplate jdbc;
+    @Autowired ListingService listingService;
 
     @Test
     void seedIsRepeatableWithoutDuplicatingData() throws Exception {
         assertEquals(100, listings.count());
+        assertEquals(100, listingService.search(null, null, "Thành phố Hồ Chí Minh", null,
+                null, null, null, null, null, PageRequest.of(0, 10)).getTotalElements());
+        assertEquals(20, listingService.search(null, null, "Thành phố Hồ Chí Minh", "Phường Thủ Đức",
+                null, null, null, null, null, PageRequest.of(0, 10)).getTotalElements());
         assertTrue(accounts.findByEmailIgnoreCase("demo-owner@example.com").isPresent());
         assertTrue(accounts.findByEmailIgnoreCase("demo-tenant@example.com").isPresent());
         assertEquals(121, accounts.count());

@@ -148,7 +148,7 @@ public class SecurityConfig {
                     }).permitAll())
             .logout(logout -> logout.logoutSuccessUrl("/"))
             .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
-                    "default-src 'self'; img-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'")))
+                      "default-src 'self'; connect-src 'self' https://photon.komoot.io https://provinces.open-api.vn; img-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'")))
             .addFilterBefore(limitLogin, UsernamePasswordAuthenticationFilter.class)
             .addFilterBefore(refreshAccess, AuthorizationFilter.class)
             .build();

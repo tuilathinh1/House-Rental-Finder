@@ -1,12 +1,17 @@
 <!doctype html>
 <html lang="vi" xmlns:th="http://www.thymeleaf.org">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tìm nhà</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/search-highlight.js}" defer></script></head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tìm nhà</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/search-highlight.js}" defer></script><script th:src="@{/js/location-suggestions.js}" defer></script><script th:src="@{/js/administrative-locations.js}" defer></script></head>
 <body><main>
 <nav><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/listings/new}">Đăng tin</a></nav>
 <h1>Tìm nhà cho thuê</h1>
+<details><summary>Hướng dẫn chọn địa điểm</summary><p>Chọn tỉnh/thành phố, sau đó chọn phường/xã nếu muốn. Bạn có thể nhập thêm tên đường. Tin cũ cần có tên địa điểm trong địa chỉ để xuất hiện khi lọc. Danh sách do <a href="https://provinces.open-api.vn/">Vietnam Provinces API</a> cung cấp; gợi ý tên đường dùng <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> qua Photon.</p></details>
 <form class="filters" method="get" th:action="@{/listings}">
 <label>Tên tin <input name="keyword" th:value="${keyword}" maxlength="160"></label>
-<label>Khu vực <input name="district" th:value="${district}" maxlength="120"></label>
+<label>Tỉnh / thành phố <select name="province" id="province" th:attr="data-selected=${province}"><option value="">Tất cả tỉnh / thành phố</option></select></label>
+<label>Phường / xã <select name="ward" id="ward" th:attr="data-selected=${ward}"><option value="">Tất cả phường / xã</option></select></label>
+<label>Khu vực hoặc tên đường <input name="district" th:value="${district}" maxlength="120" list="location-suggestions" autocomplete="off"></label>
+<datalist id="location-suggestions"></datalist>
+<p id="location-status" role="status" hidden></p>
 <label>Giá tối thiểu mỗi tháng (VND) <input type="number" name="minRent" min="0" th:value="${minRent}"></label>
 <label>Giá tối đa mỗi tháng (VND) <input type="number" name="maxRent" min="0" th:value="${maxRent}"></label>
 <label>Phòng ngủ tối thiểu <input type="number" name="minBedrooms" min="0" th:value="${minBedrooms}"></label>
@@ -32,8 +37,8 @@
 </article>
 <p th:if="${listings.empty}">Chưa có tin phù hợp.</p>
 <nav>
-<a th:if="${listings.hasPrevious()}" th:href="@{/listings(keyword=${keyword},district=${district},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number - 1})}">Trang trước</a>
+<a th:if="${listings.hasPrevious()}" th:href="@{/listings(keyword=${keyword},district=${district},province=${province},ward=${ward},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number - 1})}">Trang trước</a>
 <span th:if="${listings.totalPages > 0}" th:text="|Trang ${listings.number + 1} / ${listings.totalPages}|"></span>
-<a th:if="${listings.hasNext()}" th:href="@{/listings(keyword=${keyword},district=${district},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number + 1})}">Trang tiếp</a>
+<a th:if="${listings.hasNext()}" th:href="@{/listings(keyword=${keyword},district=${district},province=${province},ward=${ward},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number + 1})}">Trang tiếp</a>
 </nav>
 </main></body></html>

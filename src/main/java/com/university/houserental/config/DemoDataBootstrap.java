@@ -94,7 +94,7 @@ public class DemoDataBootstrap implements ApplicationRunner {
             String name = lastNames.get(i / 10) + " " + givenNames.get(i % 10) + " (mẫu)";
             tenants.add(accounts.save(new Account(name, "demo-tenant-" + (i + 1) + "@example.com", hash, "TENANT")));
         }
-        List<String> districts = List.of("Thủ Đức", "Bình Thạnh", "Quận 7", "Tân Bình", "Gò Vấp");
+        List<String> districts = List.of("Phường Thủ Đức", "Phường Bình Thạnh", "Phường Tân Thuận", "Phường Tân Bình", "Phường Gò Vấp");
         List<String> types = List.of("Phòng trọ", "Căn hộ mini", "Studio", "Nhà nhỏ");
         List<String> contexts = List.of("gần trường học", "gần công viên", "khu dân cư yên tĩnh", "gần chợ", "gần tuyến xe buýt");
         List<String> descriptions = List.of("Phòng có cửa sổ, giờ giấc linh hoạt và khu vực để xe.",
@@ -118,7 +118,7 @@ public class DemoDataBootstrap implements ApplicationRunner {
             int area = 20 + (i % 15) * 3;
             Listing listing = listings.save(new Listing(owners.get(i % owners.size()),
                     type + " " + contexts.get((i / 4) % contexts.size()), district,
-                    (i + 1) + " đường Mẫu " + (i % 8 + 1), BigDecimal.valueOf(price),
+                    (i + 1) + " đường Mẫu " + (i % 8 + 1) + ", " + district + ", Thành phố Hồ Chí Minh", BigDecimal.valueOf(price),
                     bedrooms, area, descriptions.get(i % descriptions.size()) + " Dữ liệu minh họa.",
                     now.minusDays(70)));
             listing.setAmenities(Set.of(availableAmenities.get(i % 5), availableAmenities.get((i + 2) % 5)));
