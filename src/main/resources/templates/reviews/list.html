@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đánh giá</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/confirm-actions.js}" defer></script><script th:src="@{/js/form-submission.js}" defer></script></head>
+<body><main><a th:href="@{/listings}">Tìm nhà</a><h1>Đánh giá tin nhà</h1>
+<form class="filters" method="get" th:action="@{/listings/{id}/reviews(id=${listingId})}" th:object="${filter}">
+<label>Người đánh giá <input th:field="*{author}" maxlength="120"></label>
+<label>Từ khóa nhận xét <input th:field="*{keyword}" maxlength="1500"></label>
+<label>Số sao <select th:field="*{rating}"><option value="">Tất cả</option><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|"></option></select></label>
+<label>Từ ngày <input type="date" th:field="*{from}"></label><label>Đến ngày <input type="date" th:field="*{to}"></label>
+<label>Sắp xếp <select th:field="*{order}"><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option><option value="ratingHigh">Sao cao nhất</option><option value="ratingLow">Sao thấp nhất</option></select></label>
+<label>Nếu bằng nhau, sắp xếp theo <select th:field="*{secondary}"><option value="none">Mặc định</option><option value="newest">Mới nhất</option><option value="oldest">Cũ nhất</option><option value="ratingHigh">Sao cao nhất</option><option value="ratingLow">Sao thấp nhất</option></select></label>
+<label>Số kết quả <select th:field="*{size}"><option th:each="n : ${ {10, 20, 50, 100} }" th:value="${n}" th:text="${n}"></option></select></label>
+<button>Tìm đánh giá</button></form>
+<p th:text="|Có ${reviews.totalElements} đánh giá phù hợp|"></p>
+<div th:replace="~{fragments/search-stats :: range(${reviews}, 'đánh giá')}"></div>
+<p th:if="${reviews.empty}">Chưa có đánh giá phù hợp.</p>
+<article th:each="review : ${reviews.content}">
+<h2 th:text="|${review.author.name} · ${review.rating}/5|"></h2>
+<p th:if="${review.cleanliness != null}" th:text="|Sạch sẽ: ${review.cleanliness}/5|"></p>
+<p th:if="${review.accuracy != null}" th:text="|Thông tin đúng thực tế: ${review.accuracy}/5|"></p>
+<p th:text="${review.comment}"></p>
+<details th:if="${currentEmail != null and currentEmail == review.author.email}">
+<summary>Sửa đánh giá</summary>
+<form th:action="@{/listings/{listingId}/reviews/{reviewId}/edit(listingId=${listingId},reviewId=${review.id})}" method="post" data-prevent-repeat>
+<label>Số sao <select name="rating"><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|" th:selected="${n == review.rating}"></option></select></label>
+<label>Sạch sẽ (không bắt buộc) <select name="cleanliness"><option value="">Không đánh giá</option><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|" th:selected="${n == review.cleanliness}"></option></select></label>
+<label>Thông tin đúng thực tế (không bắt buộc) <select name="accuracy"><option value="">Không đánh giá</option><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|" th:selected="${n == review.accuracy}"></option></select></label>
+<label>Nhận xét <textarea name="comment" maxlength="1500" required th:text="${review.comment}"></textarea></label><button>Lưu thay đổi</button>
+</form>
+<form th:action="@{/listings/{listingId}/reviews/{reviewId}/delete(listingId=${listingId},reviewId=${review.id})}" method="post" data-confirm="Xóa đánh giá này?"><button>Xóa đánh giá</button></form>
+</details>
+</article>
+<nav>
+<a th:if="${reviews.hasPrevious()}" th:href="@{/listings/{id}/reviews(id=${listingId},author=${filter.author},keyword=${filter.keyword},rating=${filter.rating},from=${filter.from},to=${filter.to},size=${filter.size},order=${filter.order},secondary=${filter.secondary},page=${reviews.number - 1})}">Trang trước</a>
+<span th:if="${reviews.totalPages > 0}" th:text="|Trang ${reviews.number + 1} / ${reviews.totalPages}|"></span>
+<a th:if="${reviews.hasNext()}" th:href="@{/listings/{id}/reviews(id=${listingId},author=${filter.author},keyword=${filter.keyword},rating=${filter.rating},from=${filter.from},to=${filter.to},size=${filter.size},order=${filter.order},secondary=${filter.secondary},page=${reviews.number + 1})}">Trang tiếp</a>
+</nav>
+<h2>Viết đánh giá</h2>
+<p>Bạn có thể đánh giá sau khi lịch xem được xác nhận và đã đến giờ.</p>
+<form th:action="@{/listings/{id}/reviews(id=${listingId})}" th:object="${reviewForm}" method="post" data-prevent-repeat>
+<p th:if="${#fields.hasGlobalErrors()}" th:each="error : ${#fields.globalErrors()}" th:text="${error}" role="alert"></p>
+<label>Số sao <select id="review-rating" th:field="*{rating}" required aria-describedby="rating-error"><option value="5">5 sao</option><option value="4">4 sao</option><option value="3">3 sao</option><option value="2">2 sao</option><option value="1">1 sao</option></select></label>
+<p id="rating-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}" role="alert"></p>
+<label>Sạch sẽ (không bắt buộc) <select th:field="*{cleanliness}"><option value="">Không đánh giá</option><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|"></option></select></label>
+<p th:if="${#fields.hasErrors('cleanliness')}" th:errors="*{cleanliness}" role="alert"></p>
+<label>Thông tin đúng thực tế (không bắt buộc) <select th:field="*{accuracy}"><option value="">Không đánh giá</option><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|"></option></select></label>
+<p th:if="${#fields.hasErrors('accuracy')}" th:errors="*{accuracy}" role="alert"></p>
+<label>Nhận xét <textarea id="review-comment" th:field="*{comment}" maxlength="1500" required aria-describedby="comment-error"></textarea></label>
+<p id="comment-error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}" role="alert"></p>
+<button>Gửi đánh giá</button>
+</form></main></body></html>

@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đăng nhập · House Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body><main>
+    <a th:href="@{/}">Trang chủ</a>
+    <h1>Đăng nhập</h1>
+    <p th:if="${param.registered}">Tài khoản đã được tạo. Bạn có thể đăng nhập.</p>
+    <p th:if="${param.error}">Email hoặc mật khẩu chưa chính xác.</p>
+    <p th:if="${param.changed}">Quyền tài khoản đã thay đổi. Vui lòng đăng nhập lại.</p>
+    <p th:if="${param.passwordChanged}">Mật khẩu đã được đổi. Vui lòng đăng nhập lại.</p>
+    <form th:action="@{/login}" method="post">
+        <label>Email <input type="email" name="username" required autocomplete="username"></label>
+        <label>Mật khẩu <input type="password" name="password" required autocomplete="current-password"></label>
+        <button type="submit">Đăng nhập</button>
+    </form>
+    <p><a th:href="@{/register}">Tạo tài khoản</a></p>
+</main></body></html>

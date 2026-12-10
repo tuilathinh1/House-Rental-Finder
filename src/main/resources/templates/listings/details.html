@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title th:text="|${listing.title} · House Rental Finder|">Chi tiết nhà</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+<nav aria-label="Điều hướng"><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/listings}">Tìm nhà</a></nav>
+<article>
+<h1 th:text="${listing.title}"></h1>
+<p th:text="|${listing.district} · ${listing.address}|"></p>
+<p th:text="|${listing.monthlyRent} VND/tháng · ${listing.bedrooms} phòng ngủ · ${listing.area} m²|"></p>
+<h2>Mô tả</h2><p th:text="${listing.description}"></p>
+<h2>Tiện ích</h2><p th:if="${listing.amenities.empty}">Chưa có tiện ích được chọn.</p>
+<ul th:unless="${listing.amenities.empty}"><li th:each="amenity : ${listing.amenities}" th:text="${amenity}"></li></ul>
+<h2>Ảnh nhà</h2><p th:if="${photoIds.empty}">Chưa có ảnh cho tin này.</p>
+<div class="photo-gallery"><img th:each="photoId, state : ${photoIds}" class="listing-image" th:src="@{/photos/{id}(id=${photoId})}" th:alt="|Ảnh ${state.count} của ${listing.title}|" loading="lazy"></div>
+<p><a th:href="@{/viewings/new(listingId=${listing.id})}">Yêu cầu xem nhà</a> · <a th:href="@{/listings/{id}/reviews(id=${listing.id})}">Xem đánh giá</a></p>
+<form th:action="@{/favorites/{id}(id=${listing.id})}" method="post"><button>Lưu tin yêu thích</button></form>
+</article></main></body></html>

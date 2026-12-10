@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tìm nhà</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/search-highlight.js}" defer></script></head>
+<body><main>
+<nav><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/listings/new}">Đăng tin</a></nav>
+<h1>Tìm nhà cho thuê</h1>
+<form class="filters" method="get" th:action="@{/listings}">
+<label>Tên tin <input name="keyword" th:value="${keyword}" maxlength="160"></label>
+<label>Khu vực <input name="district" th:value="${district}" maxlength="120"></label>
+<label>Giá tối thiểu mỗi tháng (VND) <input type="number" name="minRent" min="0" th:value="${minRent}"></label>
+<label>Giá tối đa mỗi tháng (VND) <input type="number" name="maxRent" min="0" th:value="${maxRent}"></label>
+<label>Phòng ngủ tối thiểu <input type="number" name="minBedrooms" min="0" th:value="${minBedrooms}"></label>
+<label>Diện tích tối thiểu (m²) <input type="number" name="minArea" min="0" th:value="${minArea}"></label>
+<label>Tiện ích <select name="amenityId"><option value="">Tất cả</option><option th:each="amenity : ${amenities}" th:value="${amenity.id}" th:text="${amenity.name}" th:selected="${amenity.id == amenityId}"></option></select></label>
+<label>Sắp xếp <select name="order"><option value="newest" th:selected="${order == 'newest'}">Mới nhất</option><option value="priceAsc" th:selected="${order == 'priceAsc'}">Giá tăng dần</option><option value="priceDesc" th:selected="${order == 'priceDesc'}">Giá giảm dần</option></select></label>
+<label>Nếu bằng nhau, sắp xếp theo <select name="secondary"><option value="none" th:selected="${secondary == 'none'}">Mặc định</option><option value="areaAsc" th:selected="${secondary == 'areaAsc'}">Diện tích tăng dần</option><option value="areaDesc" th:selected="${secondary == 'areaDesc'}">Diện tích giảm dần</option><option value="bedroomsAsc" th:selected="${secondary == 'bedroomsAsc'}">Phòng ngủ tăng dần</option><option value="bedroomsDesc" th:selected="${secondary == 'bedroomsDesc'}">Phòng ngủ giảm dần</option></select></label>
+<label>Số tin mỗi trang <select name="size"><option th:each="n : ${ {10, 20, 50, 100} }" th:value="${n}" th:text="${n}" th:selected="${n == size}"></option></select></label>
+<button>Tìm nhà</button>
+</form>
+<p th:text="|Có ${listings.totalElements} tin phù hợp|"></p>
+<div th:replace="~{fragments/search-stats :: range(${listings}, 'tin')}"></div>
+<article th:each="listing : ${listings.content}">
+<img th:if="${photoIds.containsKey(listing.id)}" th:src="@{/photos/{id}(id=${photoIds.get(listing.id)})}" th:alt="|Ảnh của ${listing.title}|" class="listing-image" loading="lazy">
+<h2><a th:href="@{/listings/{id}(id=${listing.id})}" th:text="${listing.title}" data-highlight="keyword"></a></h2>
+<p><span th:text="${listing.district}" data-highlight="district"></span> · <span th:text="${listing.address}"></span></p>
+<p th:text="|${listing.monthlyRent} VND/tháng · ${listing.bedrooms} phòng ngủ · ${listing.area} m²|"></p>
+<p th:text="${listing.description}"></p>
+<p th:unless="${listing.amenities.empty}">Tiện ích: <span th:each="amenity, iter : ${listing.amenities}" th:text="|${amenity.name}${iter.last ? '' : ', '}|"></span></p>
+<p><a th:href="@{/viewings/new(listingId=${listing.id})}">Yêu cầu xem nhà</a></p>
+<p><a th:href="@{/listings/{id}/reviews(id=${listing.id})}">Xem đánh giá</a></p>
+<form th:action="@{/favorites/{id}(id=${listing.id})}" method="post"><button>Lưu tin yêu thích</button></form>
+</article>
+<p th:if="${listings.empty}">Chưa có tin phù hợp.</p>
+<nav>
+<a th:if="${listings.hasPrevious()}" th:href="@{/listings(keyword=${keyword},district=${district},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number - 1})}">Trang trước</a>
+<span th:if="${listings.totalPages > 0}" th:text="|Trang ${listings.number + 1} / ${listings.totalPages}|"></span>
+<a th:if="${listings.hasNext()}" th:href="@{/listings(keyword=${keyword},district=${district},minRent=${minRent},maxRent=${maxRent},minBedrooms=${minBedrooms},minArea=${minArea},amenityId=${amenityId},size=${size},order=${order},secondary=${secondary},page=${listings.number + 1})}">Trang tiếp</a>
+</nav>
+</main></body></html>

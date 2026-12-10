@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Hồ sơ</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+<a th:href="@{/}">Trang chủ</a><h1>Hồ sơ của tôi</h1>
+<p th:if="${param.saved}">Đã cập nhật hồ sơ.</p>
+<p th:if="${profileError}" th:text="${profileError}" role="alert"></p>
+<p th:text="|Email: ${account.email}|"></p>
+<form th:action="@{/profile}" method="post">
+<label>Họ và tên <input name="name" required maxlength="120" th:value="${submittedName != null ? submittedName : account.name}"></label>
+<label>Số điện thoại <input name="phone" type="tel" maxlength="30" th:value="${submittedPhone != null ? submittedPhone : account.phone}"></label>
+<button>Lưu hồ sơ</button>
+</form>
+<h2>Đổi mật khẩu</h2>
+<p th:if="${passwordError}" th:text="${passwordError}" role="alert"></p>
+<form th:action="@{/profile/password}" method="post">
+<label>Mật khẩu hiện tại <input type="password" name="currentPassword" autocomplete="current-password" required></label>
+<label>Mật khẩu mới <input type="password" name="newPassword" autocomplete="new-password" minlength="8" required></label>
+<label>Xác nhận mật khẩu mới <input type="password" name="confirmPassword" autocomplete="new-password" minlength="8" required></label>
+<button>Đổi mật khẩu</button>
+</form></main></body></html>

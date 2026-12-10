@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Ảnh tin nhà</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/confirm-actions.js}" defer></script><script th:src="@{/js/photo-preview.js}" defer></script></head>
+<body><main><a th:href="@{/listings/mine}">Tin của tôi</a><h1>Ảnh tin nhà</h1>
+<p>Tối đa 5 ảnh JPEG hoặc PNG, mỗi ảnh không quá 2 MB.</p>
+<p th:if="${uploadError}" role="alert"><span th:text="${uploadError}"></span>. Vui lòng chọn lại ảnh để thử tiếp.</p>
+<form th:action="@{/listings/{id}/photos(id=${listingId})}" method="post" enctype="multipart/form-data">
+<label>Chọn ảnh <input id="photo-file" name="file" type="file" accept="image/jpeg,image/png" aria-describedby="photo-error" required></label>
+<span id="photo-error" class="field-error" role="status" hidden></span>
+<img id="photo-preview" class="listing-image" alt="Xem trước ảnh đã chọn, chưa tải lên" hidden>
+<button>Tải ảnh</button></form>
+<p th:if="${photos.empty}">Chưa có ảnh.</p>
+<article th:each="photo : ${photos}"><img class="listing-image" th:src="@{/photos/{id}(id=${photo})}" alt="Ảnh tin nhà">
+<form th:action="@{/listings/{listingId}/photos/{photoId}/delete(listingId=${listingId},photoId=${photo})}" method="post" data-confirm="Xóa ảnh này?"><button>Xóa ảnh</button></form></article>
+</main></body></html>

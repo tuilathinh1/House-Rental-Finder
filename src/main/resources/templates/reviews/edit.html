@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sửa đánh giá</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/form-submission.js}" defer></script></head>
+<body><main>
+<a th:href="@{/listings/{id}/reviews(id=${listingId})}">Quay lại đánh giá</a>
+<h1>Sửa đánh giá</h1>
+<p role="alert">Vui lòng kiểm tra các thông tin chưa hợp lệ bên dưới.</p>
+<form th:action="@{/listings/{listingId}/reviews/{reviewId}/edit(listingId=${listingId},reviewId=${reviewId})}" th:object="${reviewForm}" method="post" data-prevent-repeat>
+<label>Số sao <select th:field="*{rating}" required aria-describedby="rating-error"><option value="">Chọn số sao</option><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|"></option></select></label>
+<p id="rating-error" th:if="${#fields.hasErrors('rating')}" th:errors="*{rating}" role="alert"></p>
+<label>Sạch sẽ (không bắt buộc) <select th:field="*{cleanliness}" aria-describedby="cleanliness-error"><option value="">Không đánh giá</option><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|"></option></select></label>
+<p id="cleanliness-error" th:if="${#fields.hasErrors('cleanliness')}" th:errors="*{cleanliness}" role="alert"></p>
+<label>Thông tin đúng thực tế (không bắt buộc) <select th:field="*{accuracy}" aria-describedby="accuracy-error"><option value="">Không đánh giá</option><option th:each="n : ${ {1, 2, 3, 4, 5} }" th:value="${n}" th:text="|${n} sao|"></option></select></label>
+<p id="accuracy-error" th:if="${#fields.hasErrors('accuracy')}" th:errors="*{accuracy}" role="alert"></p>
+<label>Nhận xét <textarea th:field="*{comment}" maxlength="1500" required aria-describedby="comment-error"></textarea></label>
+<p id="comment-error" th:if="${#fields.hasErrors('comment')}" th:errors="*{comment}" role="alert"></p>
+<button>Lưu thay đổi</button>
+</form>
+</main></body></html>

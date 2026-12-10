@@ -1,0 +1,159 @@
+package com.university.houserental.config;
+
+import com.university.houserental.entity.Account;
+import com.university.houserental.entity.Listing;
+import com.university.houserental.entity.ViewingRequest;
+import com.university.houserental.entity.Review;
+import com.university.houserental.entity.Amenity;
+import com.university.houserental.entity.Favorite;
+import com.university.houserental.entity.Notification;
+import com.university.houserental.repository.AccountRepository;
+import com.university.houserental.repository.ListingRepository;
+import com.university.houserental.repository.AmenityRepository;
+import com.university.houserental.repository.ViewingRequestRepository;
+import com.university.houserental.repository.ReviewRepository;
+import com.university.houserental.repository.FavoriteRepository;
+import com.university.houserental.repository.NotificationRepository;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.context.annotation.Profile;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Component;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.core.annotation.Order;
+import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
+import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Set;
+
+@Component
+@Profile("demo")
+@Order(20)
+public class DemoDataBootstrap implements ApplicationRunner {
+    private static final String OWNER_EMAIL = "demo-owner@example.com";
+    private static final String TENANT_EMAIL = "demo-tenant@example.com";
+    private final AccountRepository accounts;
+    private final ListingRepository listings;
+    private final AmenityRepository amenities;
+    private final ViewingRequestRepository viewings;
+    private final ReviewRepository reviews;
+    private final FavoriteRepository favorites;
+    private final NotificationRepository notifications;
+    private final PasswordEncoder passwords;
+    private final String demoPassword;
+
+    public DemoDataBootstrap(AccountRepository accounts, ListingRepository listings, AmenityRepository amenities,
+                             ViewingRequestRepository viewings, ReviewRepository reviews, FavoriteRepository favorites,
+                             NotificationRepository notifications, PasswordEncoder passwords,
+                             @Value("${DEMO_PASSWORD:}") String demoPassword) {
+        this.accounts = accounts;
+        this.listings = listings;
+        this.amenities = amenities;
+        this.viewings = viewings;
+        this.reviews = reviews;
+        this.favorites = favorites;
+        this.notifications = notifications;
+        this.passwords = passwords;
+        this.demoPassword = demoPassword;
+    }
+
+    @Override
+    @Transactional
+    public void run(ApplicationArguments args) {
+        if (accounts.existsByEmailIgnoreCase(OWNER_EMAIL) || accounts.existsByEmailIgnoreCase(TENANT_EMAIL)) {
+            return;
+        }
+        if (demoPassword.isBlank() || demoPassword.length() < 12
+                || demoPassword.getBytes(StandardCharsets.UTF_8).length > 72) {
+            throw new IllegalStateException("DEMO_PASSWORD must have at least 12 characters and at most 72 UTF-8 bytes");
+        }
+        for (int i = 1; i <= 19; i++) {
+            if (accounts.existsByEmailIgnoreCase("demo-owner-" + i + "@example.com")) {
+                throw new IllegalStateException("Demo email already exists; use a separate empty database");
+            }
+        }
+        for (int i = 1; i <= 100; i++) {
+            if (accounts.existsByEmailIgnoreCase("demo-tenant-" + i + "@example.com")) {
+                throw new IllegalStateException("Demo email already exists; use a separate empty database");
+            }
+        }
+        String hash = passwords.encode(demoPassword);
+        List<Account> owners = new ArrayList<>();
+        owners.add(accounts.save(new Account("Chủ nhà mẫu", OWNER_EMAIL, hash, "LANDLORD")));
+        for (int i = 1; i <= 19; i++) {
+            owners.add(accounts.save(new Account("Chủ nhà mẫu " + i, "demo-owner-" + i + "@example.com", hash, "LANDLORD")));
+        }
+        Account demoTenant = accounts.save(new Account("Người thuê mẫu", TENANT_EMAIL, hash, "TENANT"));
+        List<String> lastNames = List.of("Nguyễn", "Trần", "Lê", "Phạm", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Phan");
+        List<String> givenNames = List.of("An", "Bình", "Chi", "Duy", "Giang", "Hà", "Khánh", "Linh", "Minh", "Trang");
+        List<Account> tenants = new ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            String name = lastNames.get(i / 10) + " " + givenNames.get(i % 10) + " (mẫu)";
+            tenants.add(accounts.save(new Account(name, "demo-tenant-" + (i + 1) + "@example.com", hash, "TENANT")));
+        }
+        List<String> districts = List.of("Thủ Đức", "Bình Thạnh", "Quận 7", "Tân Bình", "Gò Vấp");
+        List<String> types = List.of("Phòng trọ", "Căn hộ mini", "Studio", "Nhà nhỏ");
+        List<String> contexts = List.of("gần trường học", "gần công viên", "khu dân cư yên tĩnh", "gần chợ", "gần tuyến xe buýt");
+        List<String> descriptions = List.of("Phòng có cửa sổ, giờ giấc linh hoạt và khu vực để xe.",
+                "Căn hộ có khu bếp riêng, phù hợp người đi làm và nhóm nhỏ.",
+                "Không gian sáng, có khu giặt chung và thuận tiện đi lại.",
+                "Nhà có nội thất cơ bản, khu dân cư yên tĩnh và gần tiện ích.");
+        List<String> comments = List.of("Không gian thoáng và đúng như thông tin đăng.",
+                "Vị trí thuận tiện, chủ nhà trao đổi rõ ràng.",
+                "Khu vực khá yên tĩnh, phù hợp nhu cầu của tôi.",
+                "Phòng sạch sẽ, nên xem trực tiếp để cân nhắc diện tích.",
+                "Thông tin giá được giải thích cụ thể khi xem nhà.");
+        List<Amenity> availableAmenities = amenities.findAllByOrderByNameAsc();
+        if (availableAmenities.size() < 5) throw new IllegalStateException("Demo amenities have not been initialized");
+        List<Listing> demoListings = new ArrayList<>();
+        LocalDateTime now = LocalDateTime.now().withSecond(0).withNano(0);
+        for (int i = 0; i < 100; i++) {
+            String district = districts.get(i % districts.size());
+            String type = types.get(i % types.size());
+            int price = 3000000 + (i % 12) * 500000;
+            int bedrooms = 1 + i % 3;
+            int area = 20 + (i % 15) * 3;
+            Listing listing = listings.save(new Listing(owners.get(i % owners.size()),
+                    type + " " + contexts.get((i / 4) % contexts.size()), district,
+                    (i + 1) + " đường Mẫu " + (i % 8 + 1), BigDecimal.valueOf(price),
+                    bedrooms, area, descriptions.get(i % descriptions.size()) + " Dữ liệu minh họa.",
+                    now.minusDays(70)));
+            listing.setAmenities(Set.of(availableAmenities.get(i % 5), availableAmenities.get((i + 2) % 5)));
+            demoListings.add(listing);
+            LocalDateTime pastViewing = now.minusDays(30 + i % 20).plusHours((i / 20) * 2L);
+            ViewingRequest completed = new ViewingRequest(listing, tenants.get(i), pastViewing,
+                    "Tôi muốn tìm hiểu căn nhà này.", pastViewing.minusDays(3));
+            completed.respond("CONFIRMED");
+            viewings.save(completed);
+            reviews.save(new Review(tenants.get(i), listing, 3 + i % 3, comments.get(i % comments.size()),
+                    3 + i % 3, 4 + i % 2));
+        }
+        for (int i = 0; i < 20; i++) {
+            favorites.save(new Favorite(demoTenant, demoListings.get(i)));
+            viewings.save(new ViewingRequest(demoListings.get(i), demoTenant, now.plusDays(i + 1),
+                    "Xin hẹn xem vào thời gian đã chọn."));
+            Listing ownerListing = demoListings.get((i % 5) * 20);
+            viewings.save(new ViewingRequest(ownerListing, tenants.get(i), now.plusDays(i + 2),
+                    "Tôi muốn hỏi thêm về căn nhà."));
+            notifications.save(new Notification(ownerListing.getOwner(),
+                    "Dữ liệu mẫu: Có yêu cầu xem tin " + ownerListing.getTitle()));
+            if (i < 10) {
+                Notification reminder = new Notification(demoTenant,
+                        "Dữ liệu mẫu: Bạn có yêu cầu đang chờ cho tin " + demoListings.get(i).getTitle());
+                if (i < 5) reminder.markRead();
+                notifications.save(reminder);
+            }
+        }
+        for (int i = 0; i < 10; i++) {
+            ViewingRequest declined = new ViewingRequest(demoListings.get(i), tenants.get(i), now.plusDays(i + 3), "Xin xem nhà.");
+            declined.respond("DECLINED");
+            viewings.save(declined);
+            ViewingRequest cancelled = new ViewingRequest(demoListings.get(i + 10), tenants.get(i), now.plusDays(i + 4), "Xin xem nhà.");
+            cancelled.cancelByTenant();
+            viewings.save(cancelled);
+        }
+    }
+}

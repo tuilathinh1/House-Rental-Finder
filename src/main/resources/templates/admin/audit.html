@@ -1,0 +1,13 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nhật ký thao tác</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main><nav><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/admin/accounts}">Quản lý tài khoản</a></nav>
+<h1>Nhật ký thao tác</h1>
+<p th:if="${events.empty}">Chưa có thao tác được ghi nhận.</p>
+<article th:each="event : ${events.content}">
+<p th:text="|${event.createdAt} · ${event.actor}|"></p>
+<p th:text="|${event.action} · ${event.resourceType} #${event.resourceId}|"></p>
+</article>
+<a th:if="${events.hasPrevious()}" th:href="@{/admin/audit(page=${events.number - 1})}">Trang trước</a>
+<a th:if="${events.hasNext()}" th:href="@{/admin/audit(page=${events.number + 1})}">Trang tiếp</a>
+</main></body></html>

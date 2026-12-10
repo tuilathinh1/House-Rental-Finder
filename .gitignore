@@ -1,0 +1,22 @@
+/target/
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.env
+.env.*
+!.env.example
+node_modules/
+*.log
+
+# Bản cũ còn lưu tại máy; repository dùng các file Word và slide mới trong docs/.
+/House-Rental-Finder.pptx
+/Phan-cong-va-kich-ban.docx
+/docs/House-Rental-Finder-Cap-nhat.pptx
+/docs/House-Rental-Finder-Review.pptx
+/docs/Bao-cao-ky-thuat-ban-thao.pdf
+/docs/House-Rental-Finder-Cap-nhat.pdf
+/docs/Huong-dan-kiem-tra-3-thanh-vien.pdf
+/docs/Phan-cong-kiem-thu-3-nguoi.pdf
+/database/ERD-quan-he-hien-tai.pdf

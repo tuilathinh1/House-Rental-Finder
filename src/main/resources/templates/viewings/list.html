@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lịch xem nhà</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/confirm-actions.js}" defer></script></head>
+<body><main>
+<a th:href="@{/}">Trang chủ</a><h1 th:text="${owner} ? 'Yêu cầu đã nhận' : 'Lịch xem của tôi'"></h1>
+<p th:if="${owner}">Các lịch đã xác nhận của bạn, kể cả cho các tin khác nhau, cần cách nhau ít nhất một giờ.</p>
+<form class="filters" method="get" th:action="@{${listPath}}" th:object="${filter}">
+<label>Tên tin <input th:field="*{title}" maxlength="160"></label>
+<label>Khu vực <input th:field="*{district}" maxlength="120"></label>
+<label th:if="${owner}">Tên người thuê <input th:field="*{tenantName}" maxlength="120"></label>
+<label>Trạng thái <select th:field="*{status}"><option value="">Tất cả</option><option value="PENDING">Đang chờ</option><option value="CONFIRMED">Đã xác nhận</option><option value="DECLINED">Đã từ chối</option><option value="CANCELLED">Đã hủy</option><option value="EXPIRED">Hết hạn</option></select></label>
+<label>Từ ngày <input type="date" th:field="*{from}"></label>
+<label>Đến ngày <input type="date" th:field="*{to}"></label>
+<label>Sắp xếp <select th:field="*{order}"><option value="newest">Ngày xem giảm dần</option><option value="oldest">Ngày xem tăng dần</option><option value="status">Trạng thái</option></select></label>
+<label>Nếu bằng nhau, sắp xếp theo <select th:field="*{secondary}"><option value="none">Mặc định</option><option value="status">Trạng thái</option><option value="newest">Ngày xem giảm dần</option><option value="oldest">Ngày xem tăng dần</option></select></label>
+<label>Số kết quả <select th:field="*{size}"><option th:each="n : ${ {10, 20, 50, 100} }" th:value="${n}" th:text="${n}"></option></select></label>
+<button>Tìm lịch xem</button>
+</form>
+<p th:text="|Có ${requests.totalElements} lịch phù hợp|"></p>
+<div th:replace="~{fragments/search-stats :: range(${requests}, 'lịch')}"></div>
+<p th:if="${requests.empty}">Chưa có lịch xem phù hợp.</p>
+<article th:each="request : ${requests.content}">
+<h2 th:text="${request.listing.title}"></h2>
+<p th:text="|Người thuê: ${request.tenant.name}|"></p>
+<p th:if="${request.createdAt != null}" th:text="|Yêu cầu được gửi lúc: ${request.createdAt}|"></p>
+<p>Thời gian: <span th:text="${request.requestedAt}"></span> · Trạng thái:
+<span th:switch="${request.status}">
+<span th:case="'PENDING'">Đang chờ</span><span th:case="'CONFIRMED'">Đã xác nhận</span>
+<span th:case="'DECLINED'">Đã từ chối</span><span th:case="'CANCELLED'">Đã hủy</span>
+<span th:case="'EXPIRED'">Hết hạn</span>
+<span th:case="*" th:text="${request.status}"></span></span></p>
+<p th:text="${request.message}"></p>
+<p th:if="${!owner and request.status == 'PENDING'}"><a th:href="@{/viewings/{id}/edit(id=${request.id})}">Sửa yêu cầu</a></p>
+<form th:if="${owner and request.status == 'PENDING'}" th:action="@{/viewings/{id}/response(id=${request.id})}" method="post">
+<button name="status" value="CONFIRMED">Xác nhận</button>
+<button name="status" value="DECLINED">Từ chối</button>
+</form>
+<form th:if="${!owner and (request.status == 'PENDING' or request.status == 'CONFIRMED')}" th:action="@{/viewings/{id}/cancel(id=${request.id})}" method="post" data-confirm="Hủy lịch xem này?">
+<button>Hủy lịch xem</button>
+</form>
+</article>
+<nav>
+<a th:if="${requests.hasPrevious()}" th:href="@{${listPath}(title=${filter.title},district=${filter.district},tenantName=${filter.tenantName},status=${filter.status},from=${filter.from},to=${filter.to},size=${filter.size},order=${filter.order},secondary=${filter.secondary},page=${requests.number - 1})}">Trang trước</a>
+<span th:if="${requests.totalPages > 0}" th:text="|Trang ${requests.number + 1} / ${requests.totalPages}|"></span>
+<a th:if="${requests.hasNext()}" th:href="@{${listPath}(title=${filter.title},district=${filter.district},tenantName=${filter.tenantName},status=${filter.status},from=${filter.from},to=${filter.to},size=${filter.size},order=${filter.order},secondary=${filter.secondary},page=${requests.number + 1})}">Trang tiếp</a>
+</nav>
+</main></body></html>

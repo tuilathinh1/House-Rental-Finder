@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>House Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/mobile-nav.js}" defer></script>
+    <script th:if="${currentUser}" th:src="@{/js/notification-count.js}" defer></script>
+</head>
+<body>
+<header class="site-header">
+    <a class="brand" th:href="@{/}"><span class="brand-mark">H</span> House Rental Finder</a>
+    <button type="button" class="mobile-nav-toggle" aria-controls="account-nav" aria-expanded="false">
+        <span aria-hidden="true">☰</span> <span>Menu tài khoản</span>
+    </button>
+    <nav id="account-nav" aria-label="Tài khoản" data-open="false">
+        <span th:if="${currentUser}" th:text="${currentUser}"></span>
+        <a th:unless="${currentUser}" th:href="@{/login}">Đăng nhập</a>
+        <a th:unless="${currentUser}" class="nav-button" th:href="@{/register}">Đăng ký</a>
+        <a th:if="${currentUser}" th:href="@{/profile}">Hồ sơ</a>
+        <form th:if="${currentUser}" th:action="@{/logout}" method="post"><button class="text-button">Đăng xuất</button></form>
+    </nav>
+</header>
+<main class="home-main">
+    <section class="hero">
+        <div>
+            <p class="eyebrow">TÌM NHÀ THUÊ PHÙ HỢP</p>
+            <h1>Một nơi ở mới,<br>theo cách của bạn.</h1>
+            <p class="hero-copy">Tìm nhà theo khu vực, ngân sách và tiện ích. Gửi yêu cầu xem nhà trực tiếp đến chủ tin.</p>
+            <a class="primary-link" th:href="@{/listings}">Khám phá nhà cho thuê</a>
+        </div>
+        <div class="hero-side" aria-hidden="true">
+            <div class="house-icon"><span></span></div>
+            <p>Chỗ ở phù hợp bắt đầu từ những điều bạn cần.</p>
+        </div>
+    </section>
+    <section class="home-actions" aria-labelledby="action-title">
+        <h2 id="action-title">Danh sách nhà cho thuê và tài khoản</h2>
+        <div class="action-grid">
+            <a class="action-card" th:href="@{/listings}"><strong>Tìm nhà</strong><span>Lọc tin theo địa điểm, giá và tiện ích.</span></a>
+            <a class="action-card" th:if="${roles != null and roles.contains('ROLE_TENANT')}" th:href="@{/favorites}"><strong>Tin đã lưu</strong><span>Xem lại những căn nhà bạn quan tâm.</span></a>
+            <a class="action-card" th:if="${roles != null and roles.contains('ROLE_TENANT')}" th:href="@{/viewings/mine}"><strong>Lịch xem của tôi</strong><span>Theo dõi phản hồi từ chủ nhà.</span></a>
+            <a class="action-card" th:if="${roles != null and roles.contains('ROLE_LANDLORD')}" th:href="@{/listings/mine}"><strong>Quản lý tin</strong><span>Đăng, chỉnh sửa và ẩn tin của bạn.</span></a>
+            <a class="action-card" th:if="${roles != null and roles.contains('ROLE_LANDLORD')}" th:href="@{/viewings/received}"><strong>Yêu cầu xem nhà</strong><span>Phản hồi yêu cầu từ người thuê.</span></a>
+            <a class="action-card" th:if="${roles != null and roles.contains('ROLE_ADMIN')}" th:href="@{/admin}"><strong>Trang quản trị</strong><span>Xem thống kê và quản lý tài khoản.</span></a>
+            <a class="action-card" th:if="${currentUser}" th:href="@{/notifications}" th:attr="data-count-url=@{/notifications/unread-count}"><strong>Thông báo <span class="notification-badge" aria-live="polite" th:hidden="${unreadNotifications == 0}" th:text="${unreadNotifications}" th:aria-label="|${unreadNotifications} thông báo chưa đọc|"></span></strong><span>Cập nhật hoạt động liên quan đến bạn.</span></a>
+            <a class="action-card" th:unless="${currentUser}" th:href="@{/register}"><strong>Đăng tin của bạn</strong><span>Tạo tài khoản chủ nhà để bắt đầu.</span></a>
+        </div>
+    </section>
+</main>
+<footer>House Rental Finder · Tìm và kết nối với chủ nhà</footer>
+</body>
+</html>

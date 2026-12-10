@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tin đã lưu</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main><a th:href="@{/listings}">Tìm nhà</a><h1>Tin đã lưu</h1>
+<p th:if="${favorites.empty}">Bạn chưa lưu tin nào.</p>
+<article th:each="favorite : ${favorites}">
+<h2><a th:if="${favorite.listing.status == 'AVAILABLE'}" th:href="@{/listings/{id}(id=${favorite.listing.id})}" th:text="${favorite.listing.title}"></a><span th:unless="${favorite.listing.status == 'AVAILABLE'}" th:text="${favorite.listing.title}"></span></h2>
+<p th:text="|${favorite.listing.district} · ${favorite.listing.monthlyRent} VND/tháng · ${favorite.listing.status}|"></p>
+<form th:action="@{/favorites/{id}/remove(id=${favorite.listing.id})}" method="post"><button>Bỏ lưu</button></form>
+</article></main></body></html>

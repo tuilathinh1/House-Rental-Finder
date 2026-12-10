@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Đăng tin</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/listing-validation.js}" defer></script></head>
+<body><main>
+<a th:href="@{/listings}">Danh sách nhà</a>
+<h1>Thông tin cho thuê</h1>
+<form th:action="@{${action}}" th:object="${form}" method="post" id="listing-form">
+<div th:if="${#fields.hasAnyErrors()}" role="alert">Vui lòng kiểm tra lại thông tin bên dưới.</div>
+<div id="listing-validation-summary" role="alert" hidden></div>
+<label>Tiêu đề <input th:field="*{title}" required maxlength="160" data-validate data-notblank data-label="Tiêu đề" aria-describedby="error-title"></label><span class="field-error" id="error-title" hidden></span><p th:errors="*{title}"></p>
+<label>Khu vực <input th:field="*{district}" required maxlength="120" data-validate data-notblank data-label="Khu vực" aria-describedby="error-district"></label><span class="field-error" id="error-district" hidden></span><p th:errors="*{district}"></p>
+<label>Địa chỉ <input th:field="*{address}" required maxlength="250" data-validate data-notblank data-label="Địa chỉ" aria-describedby="error-address"></label><span class="field-error" id="error-address" hidden></span><p th:errors="*{address}"></p>
+<label>Giá mỗi tháng (VND) <input type="number" th:field="*{monthlyRent}" min="1" max="99999999999999" step="1" required data-validate data-label="Giá thuê" aria-describedby="error-monthlyRent"></label><span class="field-error" id="error-monthlyRent" hidden></span><p th:errors="*{monthlyRent}"></p>
+<label>Số phòng ngủ <input type="number" th:field="*{bedrooms}" min="0" max="100" step="1" required data-validate data-label="Số phòng ngủ" aria-describedby="error-bedrooms"></label><span class="field-error" id="error-bedrooms" hidden></span><p th:errors="*{bedrooms}"></p>
+<label>Diện tích (m²) <input type="number" th:field="*{area}" min="1" max="100000" step="1" required data-validate data-label="Diện tích" aria-describedby="error-area"></label><span class="field-error" id="error-area" hidden></span><p th:errors="*{area}"></p>
+<label>Mô tả <textarea th:field="*{description}" maxlength="3000" required data-validate data-notblank data-label="Mô tả" aria-describedby="error-description"></textarea></label><span class="field-error" id="error-description" hidden></span><p th:errors="*{description}"></p>
+<fieldset><legend>Tiện ích</legend>
+<label th:each="amenity : ${amenities}"><input type="checkbox" th:field="*{amenityIds}" th:value="${amenity.id}"><span th:text="${amenity.name}"></span></label>
+</fieldset>
+<button>Lưu tin</button>
+</form>
+</main></body></html>

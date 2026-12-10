@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Đăng ký · House Rental Finder</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+    <script th:src="@{/js/registration.js}" defer></script>
+<script th:src="@{/js/form-submission.js}" defer></script></head>
+<body><main>
+    <a th:href="@{/}">Trang chủ</a>
+    <h1>Đăng ký</h1>
+    <p id="registration-progress" aria-live="polite" hidden></p>
+    <form th:action="@{/register}" th:object="${form}" method="post" id="registration-form" data-prevent-repeat>
+        <fieldset class="registration-step" id="registration-personal">
+        <legend>Thông tin cá nhân</legend>
+        <label>Họ và tên <input th:field="*{name}" required maxlength="120" autocomplete="name"></label>
+        <p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" role="alert"></p>
+        <label>Email <input type="email" th:field="*{email}" required maxlength="190" autocomplete="email"></label>
+        <p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" role="alert"></p>
+        <label>Vai trò <select th:field="*{role}" required><option value="">Chọn vai trò</option><option value="TENANT">Người thuê</option><option value="LANDLORD">Chủ nhà</option></select></label>
+        <p th:if="${#fields.hasErrors('role')}" th:errors="*{role}" role="alert"></p>
+        </fieldset>
+        <fieldset class="registration-step" id="registration-password">
+        <legend>Thiết lập mật khẩu</legend>
+        <label>Mật khẩu <input type="password" th:field="*{password}" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+        <p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" role="alert"></p>
+        <label>Xác nhận mật khẩu <input type="password" th:field="*{confirmPassword}" required maxlength="72" autocomplete="new-password"></label>
+        <p th:if="${#fields.hasErrors('confirmPassword')}" th:errors="*{confirmPassword}" role="alert"></p>
+        </fieldset>
+        <div class="registration-actions">
+            <button type="button" id="registration-back" hidden>Quay lại</button>
+            <button type="button" id="registration-next" hidden>Tiếp tục</button>
+            <button type="submit" id="registration-submit">Tạo tài khoản</button>
+        </div>
+    </form>
+    <p><a th:href="@{/login}">Đã có tài khoản? Đăng nhập</a></p>
+</main></body></html>

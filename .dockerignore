@@ -1,0 +1,10 @@
+target/
+.git/
+.idea/
+.env
+*.iml
+docs/
+database/
+*.pptx
+*.docx
+/ERD-House-Rental-Finder.png

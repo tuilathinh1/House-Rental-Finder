@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Thông báo</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main><a th:href="@{/}">Trang chủ</a><h1>Thông báo</h1>
+<p th:text="|Bạn có ${unread} thông báo chưa đọc|"></p>
+<p th:if="${notifications.empty}">Bạn chưa có thông báo.</p>
+<article th:each="item : ${notifications.content}">
+<p th:text="${item.message}"></p><p th:text="${item.createdAt}"></p>
+<form th:unless="${item.readFlag}" th:action="@{/notifications/{id}/read(id=${item.id})}" method="post">
+<button>Đánh dấu đã đọc</button></form>
+<form th:if="${item.readFlag}" th:action="@{/notifications/{id}/unread(id=${item.id})}" method="post">
+<button>Đánh dấu chưa đọc</button></form></article>
+<a th:if="${notifications.hasPrevious()}" th:href="@{/notifications(page=${notifications.number - 1})}">Trang trước</a>
+<a th:if="${notifications.hasNext()}" th:href="@{/notifications(page=${notifications.number + 1})}">Trang tiếp</a>
+</main></body></html>

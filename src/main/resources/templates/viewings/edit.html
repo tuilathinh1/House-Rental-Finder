@@ -1,0 +1,14 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sửa lịch xem</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/form-submission.js}" defer></script></head>
+<body><main>
+<a th:href="@{/viewings/mine}">Lịch xem của tôi</a>
+<h1>Sửa yêu cầu xem nhà</h1>
+<p>Chỉ có thể sửa yêu cầu đang chờ và chưa đến giờ xem. Các lịch đã xác nhận của cùng chủ nhà phải cách nhau ít nhất một giờ.</p>
+<p th:if="${error}" th:text="${error}" role="alert"></p>
+<form th:action="@{/viewings/{id}/edit(id=${id})}" method="post" data-prevent-repeat>
+<label>Thời gian mong muốn <input type="datetime-local" name="requestedAt" th:value="${requestedAt}" required></label>
+<label>Lời nhắn <textarea name="message" maxlength="500" th:text="${message}"></textarea></label>
+<button>Lưu thay đổi</button>
+</form>
+</main></body></html>

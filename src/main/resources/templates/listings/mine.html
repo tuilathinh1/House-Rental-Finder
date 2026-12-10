@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tin của tôi</title><link rel="stylesheet" th:href="@{/css/app.css}"><script th:src="@{/js/confirm-actions.js}" defer></script></head>
+<body><main>
+<nav><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/listings/new}">Đăng tin mới</a> · <a th:href="@{/listings/export}">Xuất CSV</a></nav>
+<h1>Tin của tôi</h1>
+<form class="filters" method="get" th:action="@{/listings/mine}">
+<label>Tên tin <input name="keyword" th:value="${keyword}" maxlength="160"></label>
+<label>Khu vực <input name="district" th:value="${district}" maxlength="120"></label>
+<label>Trạng thái <select name="status"><option value="">Tất cả</option><option value="AVAILABLE" th:selected="${status == 'AVAILABLE'}">Đang hiển thị</option><option value="ARCHIVED" th:selected="${status == 'ARCHIVED'}">Đã ẩn</option></select></label>
+<label>Giá tối thiểu (VND) <input type="number" name="minRent" min="0" th:value="${minRent}"></label>
+<label>Giá tối đa (VND) <input type="number" name="maxRent" min="0" th:value="${maxRent}"></label>
+<label>Sắp xếp <select name="order"><option value="newest" th:selected="${order == 'newest'}">Mới nhất</option><option value="priceAsc" th:selected="${order == 'priceAsc'}">Giá tăng dần</option><option value="priceDesc" th:selected="${order == 'priceDesc'}">Giá giảm dần</option></select></label>
+<label>Nếu bằng nhau <select name="secondary"><option value="none" th:selected="${secondary == 'none'}">Mặc định</option><option value="areaAsc" th:selected="${secondary == 'areaAsc'}">Diện tích tăng dần</option><option value="areaDesc" th:selected="${secondary == 'areaDesc'}">Diện tích giảm dần</option><option value="bedroomsAsc" th:selected="${secondary == 'bedroomsAsc'}">Phòng ngủ tăng dần</option><option value="bedroomsDesc" th:selected="${secondary == 'bedroomsDesc'}">Phòng ngủ giảm dần</option></select></label>
+<label>Số tin mỗi trang <select name="size"><option th:each="n : ${ {10, 20, 50, 100} }" th:value="${n}" th:text="${n}" th:selected="${n == size}"></option></select></label>
+<button>Tìm tin của tôi</button></form>
+<p th:text="|Có ${listings.totalElements} tin phù hợp|"></p>
+<div th:replace="~{fragments/search-stats :: range(${listings}, 'tin')}"></div>
+<p th:if="${listings.empty}">Không có tin phù hợp.</p>
+<article th:each="listing : ${listings.content}">
+<h2 th:text="${listing.title}"></h2>
+<p th:text="|${listing.district} · ${listing.monthlyRent} VND/tháng · ${listing.status}|"></p>
+<div th:if="${listing.status == 'AVAILABLE'}">
+<a th:href="@{/listings/{id}/edit(id=${listing.id})}">Sửa tin</a>
+<a th:href="@{/listings/{id}/photos(id=${listing.id})}">Quản lý ảnh</a>
+<form th:action="@{/listings/{id}/archive(id=${listing.id})}" method="post" data-confirm="Ẩn tin này khỏi kết quả tìm kiếm?">
+<button>Ẩn tin</button></form></div>
+</article>
+<nav>
+<a th:if="${listings.hasPrevious()}" th:href="@{/listings/mine(keyword=${keyword},district=${district},status=${status},minRent=${minRent},maxRent=${maxRent},size=${size},order=${order},secondary=${secondary},page=${listings.number - 1})}">Trang trước</a>
+<span th:if="${listings.totalPages > 0}" th:text="|Trang ${listings.number + 1} / ${listings.totalPages}|"></span>
+<a th:if="${listings.hasNext()}" th:href="@{/listings/mine(keyword=${keyword},district=${district},status=${status},minRent=${minRent},maxRent=${maxRent},size=${size},order=${order},secondary=${secondary},page=${listings.number + 1})}">Trang tiếp</a>
+</nav>
+</main></body></html>

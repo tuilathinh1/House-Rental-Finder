@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trang quản trị</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+<nav><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/admin/accounts}">Tài khoản</a> · <a th:href="@{/admin/audit}">Nhật ký</a></nav>
+<h1>Trang quản trị</h1>
+<p th:text="|Tài khoản: ${stats.accounts}|"></p>
+<h2>Tin nhà</h2>
+<p th:text="|Đang hiển thị: ${stats.available} · Đã ẩn: ${stats.archived}|"></p>
+<h2>Yêu cầu xem</h2>
+<p th:text="|Đang chờ: ${stats.pending} · Đã xác nhận: ${stats.confirmed} · Đã từ chối: ${stats.declined} · Đã hủy: ${stats.cancelled} · Hết hạn: ${stats.expired}|"></p>
+<div class="chart" role="img" th:aria-label="|Biểu đồ số yêu cầu: đang chờ ${stats.pending}, xác nhận ${stats.confirmed}, từ chối ${stats.declined}, hủy ${stats.cancelled}, hết hạn ${stats.expired}|">
+<div><span>Đang chờ</span><progress th:value="${stats.pending}" th:max="${stats.chartTotal()}"></progress><strong th:text="${stats.pending}"></strong></div>
+<div><span>Đã xác nhận</span><progress th:value="${stats.confirmed}" th:max="${stats.chartTotal()}"></progress><strong th:text="${stats.confirmed}"></strong></div>
+<div><span>Đã từ chối</span><progress th:value="${stats.declined}" th:max="${stats.chartTotal()}"></progress><strong th:text="${stats.declined}"></strong></div>
+<div><span>Đã hủy</span><progress th:value="${stats.cancelled}" th:max="${stats.chartTotal()}"></progress><strong th:text="${stats.cancelled}"></strong></div>
+<div><span>Hết hạn</span><progress th:value="${stats.expired}" th:max="${stats.chartTotal()}"></progress><strong th:text="${stats.expired}"></strong></div>
+</div></main></body></html>

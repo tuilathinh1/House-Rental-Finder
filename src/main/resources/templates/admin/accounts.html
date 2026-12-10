@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quản lý tài khoản</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main><a th:href="@{/}">Trang chủ</a> · <a th:href="@{/admin/audit}">Nhật ký thao tác</a><h1>Quản lý tài khoản</h1>
+<p th:if="${param.created}" role="status">Đã tạo tài khoản.</p>
+<p th:if="${param.profileUpdated}" role="status">Đã cập nhật thông tin tài khoản.</p>
+<p><a th:href="@{/admin/accounts/new}">Tạo tài khoản mới</a></p>
+<form class="filters" method="get" th:action="@{/admin/accounts}">
+<label>Họ tên <input name="name" maxlength="120" th:value="${name}"></label>
+<label>Email <input name="email" maxlength="190" th:value="${email}"></label>
+<label>Số điện thoại <input name="phone" maxlength="30" th:value="${phone}"></label>
+<label>Vai trò <select name="role"><option value="">Tất cả</option><option value="TENANT" th:selected="${role == 'TENANT'}">Người thuê</option><option value="LANDLORD" th:selected="${role == 'LANDLORD'}">Chủ nhà</option><option value="ADMIN" th:selected="${role == 'ADMIN'}">Quản trị viên</option></select></label>
+<label>Trạng thái <select name="enabled"><option value="">Tất cả</option><option value="true" th:selected="${enabled == true}">Hoạt động</option><option value="false" th:selected="${enabled == false}">Đã khóa</option></select></label>
+<label>Sắp xếp <select name="order"><option value="nameAsc" th:selected="${order == 'nameAsc'}">Tên A–Z</option><option value="nameDesc" th:selected="${order == 'nameDesc'}">Tên Z–A</option><option value="emailAsc" th:selected="${order == 'emailAsc'}">Email A–Z</option><option value="newest" th:selected="${order == 'newest'}">Mới tạo</option></select></label>
+<label>Nếu bằng nhau, sắp xếp theo <select name="secondary"><option value="none" th:selected="${secondary == 'none'}">Mặc định</option><option value="roleAsc" th:selected="${secondary == 'roleAsc'}">Vai trò</option><option value="enabledFirst" th:selected="${secondary == 'enabledFirst'}">Hoạt động trước</option><option value="emailAsc" th:selected="${secondary == 'emailAsc'}">Email A–Z</option></select></label>
+<label>Số kết quả <select name="size"><option th:each="n : ${ {10, 20, 50, 100} }" th:value="${n}" th:text="${n}" th:selected="${n == size}"></option></select></label>
+<button>Tìm tài khoản</button>
+</form>
+<p th:text="|Có ${accounts.totalElements} tài khoản phù hợp|"></p>
+<div th:replace="~{fragments/search-stats :: range(${accounts}, 'tài khoản')}"></div>
+<p th:if="${accounts.empty}">Không tìm thấy tài khoản phù hợp.</p>
+<article th:each="account : ${accounts.content}">
+<h2 th:text="${account.name}"></h2><p th:text="${account.email}"></p>
+<p><a th:href="@{/admin/accounts/{id}/edit(id=${account.id})}">Sửa thông tin</a></p>
+<form th:action="@{/admin/accounts/{id}(id=${account.id})}" method="post">
+<label>Vai trò <select name="role">
+<option value="TENANT" th:selected="${account.role == 'TENANT'}">Người thuê</option>
+<option value="LANDLORD" th:selected="${account.role == 'LANDLORD'}">Chủ nhà</option>
+<option value="ADMIN" th:selected="${account.role == 'ADMIN'}">Quản trị viên</option>
+</select></label>
+<label><input type="checkbox" name="enabled" value="true" th:checked="${account.enabled}"> Tài khoản đang hoạt động</label>
+<button>Lưu quyền</button></form></article>
+<nav>
+<a th:if="${accounts.hasPrevious()}" th:href="@{/admin/accounts(name=${name},email=${email},phone=${phone},role=${role},enabled=${enabled},order=${order},secondary=${secondary},size=${size},page=${accounts.number - 1})}">Trang trước</a>
+<span th:if="${accounts.totalPages > 0}" th:text="|Trang ${accounts.number + 1} / ${accounts.totalPages}|"></span>
+<a th:if="${accounts.hasNext()}" th:href="@{/admin/accounts(name=${name},email=${email},phone=${phone},role=${role},enabled=${enabled},order=${order},secondary=${secondary},size=${size},page=${accounts.number + 1})}">Trang tiếp</a>
+</nav>
+</main></body></html>

@@ -1,0 +1,3 @@
+<p xmlns:th="http://www.thymeleaf.org" th:fragment="range(page, itemName)" th:if="${!page.empty}"
+   th:text="|Đang hiển thị ${page.pageable.offset + 1}–${page.pageable.offset + page.numberOfElements} trong ${page.totalElements} ${itemName}|"
+   aria-live="polite"></p>

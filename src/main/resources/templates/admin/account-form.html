@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tạo tài khoản</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+<a th:href="@{/admin/accounts}">Quản lý tài khoản</a>
+<h1>Tạo tài khoản</h1>
+<p>Đặt mật khẩu tạm qua kênh an toàn và đề nghị người dùng đổi mật khẩu sau khi đăng nhập.</p>
+<form th:action="@{/admin/accounts/new}" th:object="${form}" method="post">
+<label>Họ và tên <input th:field="*{name}" required maxlength="120" autocomplete="name"></label>
+<p th:if="${#fields.hasErrors('name')}" th:errors="*{name}" role="alert"></p>
+<label>Email <input type="email" th:field="*{email}" required maxlength="190" autocomplete="email"></label>
+<p th:if="${#fields.hasErrors('email')}" th:errors="*{email}" role="alert"></p>
+<label>Mật khẩu tạm <input type="password" name="password" required minlength="8" maxlength="72" autocomplete="new-password"></label>
+<p th:if="${#fields.hasErrors('password')}" th:errors="*{password}" role="alert"></p>
+<label>Vai trò <select th:field="*{role}" required><option value="">Chọn vai trò</option><option value="TENANT">Người thuê</option><option value="LANDLORD">Chủ nhà</option><option value="ADMIN">Quản trị viên</option></select></label>
+<p th:if="${#fields.hasErrors('role')}" th:errors="*{role}" role="alert"></p>
+<button type="submit">Tạo tài khoản</button>
+</form>
+</main></body></html>

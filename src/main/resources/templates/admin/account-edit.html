@@ -1,0 +1,15 @@
+<!doctype html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sửa thông tin tài khoản</title><link rel="stylesheet" th:href="@{/css/app.css}"></head>
+<body><main>
+<a th:href="@{/admin/accounts}">Quay lại tài khoản</a>
+<h1>Sửa thông tin tài khoản</h1>
+<p th:text="|Email: ${account.email}|"></p>
+<p>Trang này cập nhật họ tên và số điện thoại. Vai trò và trạng thái được quản lý tại danh sách tài khoản.</p>
+<p th:if="${error}" th:text="${error}" role="alert"></p>
+<form th:action="@{/admin/accounts/{id}/edit(id=${account.id})}" method="post">
+<label>Họ tên <input name="name" th:value="${name}" maxlength="120" required></label>
+<label>Số điện thoại <input name="phone" type="tel" th:value="${phone}" maxlength="30"></label>
+<button>Lưu thông tin</button>
+</form></main></body></html>
+
