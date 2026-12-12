@@ -54,7 +54,7 @@ export function Admin() {
             Lịch chờ: {stats.data.pending} · Đã xác nhận: {stats.data.confirmed}{" "}
             · Đã từ chối: {stats.data.declined}
           </p>
-          <div aria-label="Biểu đồ lịch xem">
+          <div className="chart" aria-label="Biểu đồ lịch xem">
             {["pending", "confirmed", "declined", "cancelled", "expired"].map(
               (key) => (
                 <p key={key}>

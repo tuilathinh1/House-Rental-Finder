@@ -444,3 +444,14 @@ textarea:focus-visible {
     min-height: 44px;
   }
 }
+
+.chart p {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) 2.5rem;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+.chart progress {
+  width: 100%;
+}
