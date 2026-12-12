@@ -501,13 +501,16 @@ export function Detail({ id, user }) {
   async function request(e) {
     e.preventDefault();
     await viewingSubmit.run(async () => {
+      setNotice("");
+      setProblem("");
       try {
         await api("/api/v1/viewings", {
           method: "POST",
           body: { listingId: Number(id), requestedAt: time, message },
         });
         setNotice("Đã gửi yêu cầu xem nhà.");
-        setProblem("");
+        setTime("");
+        setMessage("");
       } catch (x) {
         setProblem(x.message);
       }
