@@ -21,6 +21,7 @@ test("network failures produce a useful error", async (t) => {
   await assert.rejects(api("/api/v1/listings"), /Không thể kết nối máy chủ/);
 });
 
+// commit 3
 test("unauthorized responses ask the user to log in", async (t) => {
   t.mock.method(globalThis, "fetch", async () =>
     new Response(null, { status: 401 }),
@@ -37,6 +38,8 @@ test("unauthorized responses prefer the server message", async (t) => {
   );
   await assert.rejects(api("/api/v1/session"), /Phiên đã hết hạn/);
 });
+
+//commit 4
 test("field errors are joined into one message", async (t) => {
   t.mock.method(globalThis, "fetch", async () =>
     new Response(
@@ -65,4 +68,47 @@ test("empty field errors fall back to the general message", async (t) => {
   await assert.rejects(api("/api/v1/listings"), {
     message: "Dữ liệu không hợp lệ.",
   });
+});
+
+// commit 5
+test("write requests fetch a CSRF token and send it as a header", async (t) => {
+  const calls = [];
+  t.mock.method(globalThis, "fetch", async (path, options) => {
+    calls.push({ path, options });
+    return path === "/api/v1/csrf"
+      ? new Response(
+          JSON.stringify({ headerName: "X-CSRF-TOKEN", token: "abc123" }),
+          { headers: { "Content-Type": "application/json" } },
+        )
+      : new Response(null, { status: 204 });
+  });
+
+  const result = await api("/api/v1/favorites/5", {
+    method: "POST",
+    body: { note: "x" },
+  });
+
+  assert.equal(result, null);
+  assert.equal(calls.length, 2);
+  assert.equal(calls[0].path, "/api/v1/csrf");
+  assert.equal(calls[1].path, "/api/v1/favorites/5");
+  const sent = calls[1].options;
+  assert.equal(sent.method, "POST");
+  assert.equal(sent.headers["X-CSRF-TOKEN"], "abc123");
+  assert.equal(sent.headers["Content-Type"], "application/json");
+  assert.equal(sent.body, JSON.stringify({ note: "x" }));
+});
+
+test("read requests do not fetch a CSRF token", async (t) => {
+  const paths = [];
+  t.mock.method(globalThis, "fetch", async (path) => {
+    paths.push(path);
+    return new Response(JSON.stringify([]), {
+      headers: { "Content-Type": "application/json" },
+    });
+  });
+
+  await api("/api/v1/listings");
+
+  assert.deepEqual(paths, ["/api/v1/listings"]);
 });
