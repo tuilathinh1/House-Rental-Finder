@@ -113,7 +113,7 @@ export function Mine() {
         </label>
         <button>Tìm tin</button>
       </form>
-      <Alert error={list.error} />
+      <Alert error={list.error} onRetry={list.reload} />
       {list.loading ? (
         <p>Đang tải…</p>
       ) : !list.data?.content?.length ? (

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createSubmissionGate } from "./submission";
 import { api } from "./api";
-import { kinds, statuses, money } from "./format";
+import { kinds, statuses, money, listingSize } from "./format";
 export { kinds, statuses, money };
 
 export const go = (path) => {
@@ -50,29 +50,37 @@ export function useLoad(path, initial = null) {
   }, [path, version]);
   return { data, error, loading, reload: () => setVersion((v) => v + 1) };
 }
-export function Alert({ error }) {
+export function Alert({ error, onRetry }) {
   return error ? (
     <p className="alert" role="alert">
       {error}
+      {onRetry && (
+        <button type="button" className="small" onClick={onRetry}>
+          Thử lại
+        </button>
+      )}
     </p>
   ) : null;
 }
-//export function Action({ children, run, reload, danger = false }) {
 export function Action({
   children,
   run,
   reload,
   danger = false,
   confirmText = "Bạn có chắc chắn muốn thực hiện?",
+  successText = "",
 }) {
   const [error, setError] = useState(""),
+    [done, setDone] = useState(""),
     [busy, setBusy] = useState(false);
   const click = async () => {
     if (danger && !confirm(confirmText)) return;
     setBusy(true);
+    setDone("");
     try {
       await run();
       setError("");
+      setDone(successText);
       reload?.();
     } catch (e) {
       setError(e.message);
@@ -91,6 +99,11 @@ export function Action({
         {busy ? "Đang xử lý…" : children}
       </button>
       <Alert error={error} />
+      {done && (
+        <p className="success" role="status">
+          {done}
+        </p>
+      )}
     </span>
   );
 }
@@ -118,7 +131,7 @@ export function Card({ item, privatePhoto = false, children }) {
         <p>{item.district}</p>
         <p className="price">{money(item.monthlyRent)} đ / tháng</p>
         <p>
-          {item.area} m² · {item.bedrooms} phòng ngủ
+          {listingSize(item.area, item.bedrooms)}
         </p>
         {item.status && item.status !== "AVAILABLE" && (
           <p>{statuses[item.status] || item.status}</p>

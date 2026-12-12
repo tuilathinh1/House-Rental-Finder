@@ -11,6 +11,7 @@ import {
   Action,
   Card,
 } from "../shared";
+import { listingSize } from "../format";
 
 export function Listings() {
   const [filters, setFilters] = useState({
@@ -579,7 +580,7 @@ export function Detail({ id, user }) {
           <section className="panel">
             <h2>Đánh giá</h2>
             <ReviewFilters onSearch={setReviewQuery} />
-            <Alert error={reviews.error} />
+            <Alert error={reviews.error} onRetry={reviews.reload} />
             {reviews.loading ? (
               <p>Đang tải…</p>
             ) : reviews.data?.content?.length ? (
@@ -655,7 +656,7 @@ export function Detail({ id, user }) {
             <p className="eyebrow">THÔNG TIN CHO THUÊ</p>
             <p className="price big">{money(listing.monthlyRent)} đ / tháng</p>
             <p>
-              {listing.area} m² · {listing.bedrooms} phòng ngủ
+              {listingSize(listing.area, listing.bedrooms)}
             </p>
             <hr />
             <h3>Liên hệ chủ nhà</h3>
@@ -670,6 +671,7 @@ export function Detail({ id, user }) {
             {user?.role === "TENANT" ? (
               <>
                 <Action
+                  successText="Đã lưu tin vào danh sách yêu thích."
                   run={() => api(`/api/v1/favorites/${id}`, { method: "POST" })}
                 >
                   ♡ Lưu tin
@@ -865,6 +867,7 @@ function ReviewEntry({ review, listingId, reload }) {
               </button>
               <Action
                 danger
+                confirmText="Xóa đánh giá của bạn cho tin này?"
                 reload={reload}
                 run={() =>
                   api(`/api/v1/listings/${listingId}/reviews/${review.id}`, {

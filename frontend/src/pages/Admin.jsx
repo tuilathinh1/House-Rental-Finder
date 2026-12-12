@@ -85,7 +85,7 @@ export function Admin() {
           </div>
         </div>
       )}
-      <Alert error={pending.error} />
+      <Alert error={pending.error} onRetry={pending.reload} />
       {pending.loading ? (
         <p>Đang tải…</p>
       ) : !pending.data?.length ? (
@@ -108,6 +108,7 @@ export function Admin() {
                 </Action>
                 <Action
                   danger
+                  confirmText="Từ chối tin này? Chủ nhà có thể sửa tin để gửi duyệt lại."
                   reload={pending.reload}
                   run={() =>
                     api(`/api/v1/admin/listings/${x.id}/reject`, {
@@ -181,7 +182,7 @@ export function Admin() {
           setAccountQuery(value);
         }}
       />
-      <Alert error={accounts.error} />
+      <Alert error={accounts.error} onRetry={accounts.reload} />
       <div className="panel">
         <div className="table-wrap">
           <table>
@@ -219,7 +220,7 @@ export function Admin() {
       </div>
       <details className="panel">
         <summary>Nhật ký gần đây</summary>
-        <Alert error={audit.error} />
+        <Alert error={audit.error} onRetry={audit.reload} />
         {audit.data?.content?.map((event) => (
           <p key={event.id}>
             {event.createdAt?.replace("T", " ").slice(0, 16)} · {event.actor} ·{" "}
@@ -382,6 +383,7 @@ function AccountRow({ account, reload }) {
       </td>
       <td>
         <Action
+          successText="Đã lưu thay đổi."
           reload={reload}
           run={() =>
             api(`/api/v1/admin/accounts/${account.id}`, {

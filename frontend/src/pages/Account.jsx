@@ -18,7 +18,7 @@ export function Notifications() {
   return (
     <section className="narrow">
       <h1>Thông báo</h1>
-      <Alert error={list.error} />
+      <Alert error={list.error} onRetry={list.reload} />
       {list.loading ? (
         <p>Đang tải…</p>
       ) : !list.data?.content?.length ? (
