@@ -1,8 +1,19 @@
+async function requestNetwork(path, options) {
+  try {
+    return await fetch(path, options);
+  } catch (error) {
+    if (error instanceof TypeError) {
+      throw new Error("Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại.");
+    }
+    throw error;
+  }
+}
+
 export async function api(path, options = {}) {
   const method = options.method || "GET";
   const headers = { "X-Requested-With": "XMLHttpRequest", ...options.headers };
   if (!["GET", "HEAD"].includes(method)) {
-    const response = await fetch("/api/v1/csrf", {
+    const response = await requestNetwork("/api/v1/csrf", {
       credentials: "same-origin",
     });
     if (!response.ok)
@@ -18,7 +29,7 @@ export async function api(path, options = {}) {
     headers["Content-Type"] = "application/json";
     options = { ...options, body: JSON.stringify(options.body) };
   }
-  const response = await fetch(path, {
+  const response = await requestNetwork(path, {
     ...options,
     method,
     headers,
@@ -54,7 +65,7 @@ export async function api(path, options = {}) {
 export async function login(email, password) {
   const csrf = await api("/api/v1/csrf");
   const body = new URLSearchParams({ username: email, password });
-  const res = await fetch("/login", {
+  const res = await requestNetwork("/login", {
     method: "POST",
     body,
     headers: {
