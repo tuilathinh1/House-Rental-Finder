@@ -28,6 +28,7 @@ export function Favorites() {
             <Card key={x.id} item={x}>
               <Action
                 danger
+                confirmText="Bỏ tin này khỏi danh sách yêu thích?"
                 reload={list.reload}
                 run={() =>
                   api(`/api/v1/favorites/${x.id}`, { method: "DELETE" })
@@ -141,6 +142,7 @@ export function Viewings({ user }) {
                     </Action>
                     <Action
                       danger
+                      confirmText="Từ chối lịch hẹn xem nhà này?"
                       reload={list.reload}
                       run={() =>
                         api(`/api/v1/viewings/${v.id}/respond`, {
@@ -168,6 +170,7 @@ export function Viewings({ user }) {
                 {!owner && ["PENDING", "CONFIRMED"].includes(v.status) && (
                   <Action
                     danger
+                    confirmText="Hủy lịch hẹn xem nhà này?"
                     reload={list.reload}
                     run={() =>
                       api(`/api/v1/viewings/${v.id}/cancel`, { method: "POST" })
