@@ -98,6 +98,7 @@ automated React UI tests. From a separate terminal:
 ```powershell
 cd frontend
 npm ci
+npm test
 npm run build
 ```
 
@@ -122,4 +123,4 @@ Do not commit `.env`, real credentials, personal data or generated build directo
 
 The report is a draft: complete the deployment evidence, public URL, role accounts,
 individual contributions and reflections, and verify the rubric before submission.
-See [team responsibilities](docs/TEAM-RESPONSIBILITIES.md), [Git workflow](docs/TEAM-GIT-WORKFLOW.md) and the [presentation plan](docs/PRESENTATION-PLAN.md).
+See the [requirements checklist](docs/REQUIREMENTS-STATUS.md), [team responsibilities](docs/TEAM-RESPONSIBILITIES.md), [Git workflow](docs/TEAM-GIT-WORKFLOW.md) and the [presentation plan](docs/PRESENTATION-PLAN.md).
