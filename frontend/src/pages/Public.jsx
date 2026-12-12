@@ -670,6 +670,7 @@ export function Detail({ id, user }) {
             {user?.role === "TENANT" ? (
               <>
                 <Action
+                  successText="Đã lưu tin vào danh sách yêu thích."
                   run={() => api(`/api/v1/favorites/${id}`, { method: "POST" })}
                 >
                   ♡ Lưu tin

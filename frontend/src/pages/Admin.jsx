@@ -383,6 +383,7 @@ function AccountRow({ account, reload }) {
       </td>
       <td>
         <Action
+          successText="Đã lưu thay đổi."
           reload={reload}
           run={() =>
             api(`/api/v1/admin/accounts/${account.id}`, {

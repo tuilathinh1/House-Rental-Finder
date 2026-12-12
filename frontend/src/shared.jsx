@@ -57,22 +57,25 @@ export function Alert({ error }) {
     </p>
   ) : null;
 }
-//export function Action({ children, run, reload, danger = false }) {
 export function Action({
   children,
   run,
   reload,
   danger = false,
   confirmText = "Bạn có chắc chắn muốn thực hiện?",
+  successText = "",
 }) {
   const [error, setError] = useState(""),
+    [done, setDone] = useState(""),
     [busy, setBusy] = useState(false);
   const click = async () => {
     if (danger && !confirm(confirmText)) return;
     setBusy(true);
+    setDone("");
     try {
       await run();
       setError("");
+      setDone(successText);
       reload?.();
     } catch (e) {
       setError(e.message);
@@ -91,6 +94,11 @@ export function Action({
         {busy ? "Đang xử lý…" : children}
       </button>
       <Alert error={error} />
+      {done && (
+        <p className="success" role="status">
+          {done}
+        </p>
+      )}
     </span>
   );
 }
