@@ -784,8 +784,10 @@ function ReviewEntry({ review, listingId, reload }) {
       accuracy: review.accuracy,
     }),
     [error, setError] = useState("");
+  const editSubmit = useSingleSubmission();
   async function save(e) {
     e.preventDefault();
+    await editSubmit.run(async () => {
     try {
       await api(`/api/v1/listings/${listingId}/reviews/${review.id}`, {
         method: "PUT",
@@ -796,6 +798,7 @@ function ReviewEntry({ review, listingId, reload }) {
     } catch (x) {
       setError(x.message);
     }
+    });
   }
   return (
     <article className="review">
@@ -824,7 +827,7 @@ function ReviewEntry({ review, listingId, reload }) {
               onChange={(e) => setData({ ...data, comment: e.target.value })}
             />
           </label>
-          <button>Lưu</button>
+          <button disabled={editSubmit.busy}>{editSubmit.busy ? "Đang lưu…" : "Lưu"}</button>
           <button
             type="button"
             className="secondary"
