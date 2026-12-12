@@ -182,7 +182,9 @@ Observed on 12 December 2026 for the checked revision and environments:
 
 - The backend Maven test suite passed 108 tests using H2; this is not equivalent
   to a full MySQL or production test.
-- The React frontend utility suite passed 4 tests. These do not replace automated
+- The React frontend utility suite passed 18 tests covering duplicate-submit
+  guarding, the API client (CSRF, error and response handling) and display
+  formatting, and `npm run build` succeeded. These do not replace automated
   end-to-end browser tests.
 - On Railway, registration and login, listing creation, photo upload, administrator
   approval, public search, viewing requests and landlord confirmation were
