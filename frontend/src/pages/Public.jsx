@@ -485,6 +485,7 @@ export function Detail({ id, user }) {
     setReviewQuery(q.toString());
   }
   const [review, setReview] = useState({ rating: 5, comment: "" });
+  const [reviewProblem, setReviewProblem] = useState("");
   const viewingSubmit = useSingleSubmission();
   const reviewSubmit = useSingleSubmission();
   async function request(e) {
@@ -512,9 +513,9 @@ export function Detail({ id, user }) {
       });
       setReview({ rating: 5, comment: "" });
       reviews.reload();
-      setProblem("");
+      setReviewProblem("");
     } catch (x) {
-      setProblem(x.message);
+      setReviewProblem(x.message);
     }
     });
   }
@@ -601,6 +602,7 @@ export function Detail({ id, user }) {
             )}
             {user?.role === "TENANT" && (
               <form className="stack" onSubmit={sendReview}>
+                <Alert error={reviewProblem} />
                 <label>
                   Số sao
                   <select
