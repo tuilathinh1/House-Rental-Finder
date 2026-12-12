@@ -21,6 +21,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24'
+      - name: Install OpenAPI validation dependencies
+        run: python -m pip install -r docs/requirements.txt
+      - name: Validate OpenAPI and controller coverage
+        run: python scripts/validate_openapi.py
       - name: Run tests
         run: mvn --batch-mode --no-transfer-progress test
         working-directory: backend

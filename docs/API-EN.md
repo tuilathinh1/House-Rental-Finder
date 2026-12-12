@@ -17,9 +17,10 @@ Access is checked on the server by role and resource ownership.
 | Notifications | `GET /api/v1/notifications`, `POST /api/v1/notifications/{id}/read` |
 | Administration | `GET /api/v1/admin/dashboard`, `GET /api/v1/admin/listings`, `GET/POST /api/v1/admin/accounts` |
 
-This is a concise overview, not a complete contract. See the API controllers for
-the current request formats and authorization rules. The existing `openapi.yaml`
-predates some React endpoints and must be completed and validated before submission.
+This is a concise overview. The [OpenAPI specification](openapi.yaml) describes
+the JSON API, session endpoints and the photo and CSV routes used by React. It
+has been checked against controller mappings and validated structurally. Confirm
+request and response examples against the target deployment before submission.
 
 
 ## Session and CSRF details
@@ -43,4 +44,35 @@ The backend returns 400 for invalid input, 401 for unauthenticated access where
 the configured API entry point applies, 403 for insufficient permissions or an
 invalid CSRF token, and 404 for an unavailable resource. A missing CSRF token
 may produce 403 before authentication is checked. Ownership is checked server-side.
-The legacy [OpenAPI specification](openapi.yaml) covers only part of this API.
+See [OpenAPI](openapi.yaml) for endpoints, role restrictions and request examples.
+
+
+## Example: request a viewing
+
+After signing in as a tenant and obtaining the CSRF header and token in the
+same session, send `POST /api/v1/viewings` with JSON. Use an actual visible
+listing ID and a future local date and time:
+
+```json
+{
+  "listingId": 1,
+  "requestedAt": "2026-12-25T13:00:00",
+  "message": "Please arrange a viewing."
+}
+```
+
+A successful request returns `201` with no response body. `400` indicates invalid
+input, `401` an unauthenticated API request, and `403` insufficient permission or
+a missing or invalid CSRF token. Business rule conflicts may also reject a request.
+
+## Example: review a listing
+
+A tenant with an eligible confirmed viewing can send `POST /api/v1/listings/{id}/reviews` with a valid session and CSRF token:
+
+```json
+{ "rating": 5, "comment": "The details matched the visit.", "cleanliness": 4, "accuracy": 5 }
+```
+
+Successful creation returns `201`. The two dimension ratings are optional.
+Example values are illustrative; they are not evidence that the action was run
+on the public database.

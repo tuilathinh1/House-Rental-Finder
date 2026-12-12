@@ -1,13 +1,13 @@
 openapi: 3.0.3
 info:
   title: House Rental Finder API
-  version: 1.0.0
-  description: |
-    Partial legacy API specification. Some React endpoints are not yet documented.
-    Listing writes require a LANDLORD session and a CSRF token.
+  version: 1.1.0
+  description: Contract for the React client and JSON API. Authentication uses a session cookie; write requests
+    require the session CSRF token. Role and ownership restrictions are enforced by the server. Local date-times
+    have no timezone offset.
 servers:
-  - url: http://localhost:8080
-    description: Local development server
+- url: http://localhost:8080
+  description: Local development server
 paths:
   /api/v1/listings:
     get:
@@ -15,104 +15,223 @@ paths:
       description: No login required. Filters are combined.
       operationId: searchListings
       parameters:
-        - {name: keyword, in: query, schema: {type: string, maxLength: 160}, description: Title keyword}
-        - {name: district, in: query, schema: {type: string, maxLength: 120}, description: Area}
-        - {name: minRent, in: query, schema: {type: number, minimum: 0}, description: Minimum monthly rent}
-        - {name: maxRent, in: query, schema: {type: number, minimum: 0}, description: Maximum monthly rent}
-        - {name: minBedrooms, in: query, schema: {type: integer, minimum: 0}, description: Minimum bedrooms}
-        - {name: minArea, in: query, schema: {type: integer, minimum: 0}, description: Minimum area in square meters}
-        - {name: amenityId, in: query, schema: {type: integer, format: int64, minimum: 1}, description: Amenity ID}
-        - {name: page, in: query, schema: {type: integer, minimum: 0, maximum: 100000, default: 0}, description: Zero-based page index}
-        - {name: size, in: query, schema: {type: integer, enum: [10, 20, 50, 100], default: 10}}
-        - {name: order, in: query, schema: {type: string, enum: [newest, priceAsc, priceDesc], default: newest}}
-        - {name: secondary, in: query, schema: {type: string, enum: [none, areaAsc, areaDesc, bedroomsAsc, bedroomsDesc], default: none}, description: Secondary sort for ties}
+      - name: keyword
+        in: query
+        schema:
+          type: string
+          maxLength: 160
+        description: Title keyword
+      - name: district
+        in: query
+        schema:
+          type: string
+          maxLength: 120
+        description: Area
+      - name: minRent
+        in: query
+        schema:
+          type: number
+          minimum: 0
+        description: Minimum monthly rent
+      - name: maxRent
+        in: query
+        schema:
+          type: number
+          minimum: 0
+        description: Maximum monthly rent
+      - name: minBedrooms
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+        description: Minimum bedrooms
+      - name: minArea
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+        description: Minimum area in square meters
+      - name: amenityId
+        in: query
+        schema:
+          type: integer
+          format: int64
+          minimum: 1
+        description: Amenity ID
+      - name: page
+        in: query
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+        description: Zero-based page index
+      - name: size
+        in: query
+        schema:
+          type: integer
+          enum:
+          - 10
+          - 20
+          - 50
+          - 100
+          default: 10
+      - name: order
+        in: query
+        schema:
+          type: string
+          enum:
+          - newest
+          - priceAsc
+          - priceDesc
+          default: newest
+      - name: secondary
+        in: query
+        schema:
+          type: string
+          enum:
+          - none
+          - areaAsc
+          - areaDesc
+          - bedroomsAsc
+          - bedroomsDesc
+          default: none
+        description: Secondary sort for ties
       responses:
         '200':
           description: Page of results
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ListingPage'}
+              schema:
+                $ref: '#/components/schemas/ListingPage'
         '400':
           description: Invalid filter or rent range
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApiError'}
+              schema:
+                $ref: '#/components/schemas/ApiError'
     post:
       summary: Create a listing as a landlord
-      security: [{sessionCookie: []}]
+      security:
+      - sessionCookie: []
       parameters:
-        - {$ref: '#/components/parameters/CsrfHeader'}
+      - $ref: '#/components/parameters/CsrfHeader'
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ListingInput'}
+            schema:
+              $ref: '#/components/schemas/ListingInput'
       responses:
         '201':
           description: Listing created; Location contains the detail URL
           headers:
-            Location: {schema: {type: string}}
+            Location:
+              schema:
+                type: string
           content:
             application/json:
               schema:
                 type: object
-                required: [id]
-                properties: {id: {type: integer, format: int64}}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
+                required:
+                - id
+                properties:
+                  id:
+                    type: integer
+                    format: int64
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      description: 'Access: landlord; updates and archives require ownership.'
   /api/v1/listings/{id}:
     get:
       summary: View a publicly visible listing
       operationId: getListing
       parameters:
-        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
       responses:
         '200':
           description: Listing details and amenity names
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ListingDetails'}
+              schema:
+                $ref: '#/components/schemas/ListingDetails'
         '404':
           description: Listing not found or not visible
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApiError'}
+              schema:
+                $ref: '#/components/schemas/ApiError'
         '400':
           description: Invalid ID type
           content:
             application/json:
-              schema: {$ref: '#/components/schemas/ApiError'}
+              schema:
+                $ref: '#/components/schemas/ApiError'
     put:
       summary: Replace a listing owned by the current landlord
-      security: [{sessionCookie: []}]
+      security:
+      - sessionCookie: []
       parameters:
-        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
-        - {$ref: '#/components/parameters/CsrfHeader'}
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - $ref: '#/components/parameters/CsrfHeader'
       requestBody:
         required: true
         content:
           application/json:
-            schema: {$ref: '#/components/schemas/ListingInput'}
+            schema:
+              $ref: '#/components/schemas/ListingInput'
       responses:
-        '204': {description: Updated}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
-        '409': {description: Listing archived}
+        '204':
+          description: Updated
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          description: Listing archived
+      description: 'Access: landlord; updates and archives require ownership.'
     delete:
       summary: Soft archive a listing owned by the current landlord
-      security: [{sessionCookie: []}]
+      security:
+      - sessionCookie: []
       parameters:
-        - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
-        - {$ref: '#/components/parameters/CsrfHeader'}
+      - name: id
+        in: path
+        required: true
+        schema:
+          type: integer
+          format: int64
+      - $ref: '#/components/parameters/CsrfHeader'
       responses:
-        '204': {description: Archived or already archived}
-        '400': {$ref: '#/components/responses/BadRequest'}
-        '401': {$ref: '#/components/responses/Unauthorized'}
-        '403': {$ref: '#/components/responses/Forbidden'}
-        '404': {$ref: '#/components/responses/NotFound'}
+        '204':
+          description: Archived or already archived
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      description: 'Access: landlord; updates and archives require ownership.'
   /api/v1/amenities:
     get:
       summary: List amenities for filtering
@@ -124,11 +243,11 @@ paths:
             application/json:
               schema:
                 type: array
-                items: {$ref: '#/components/schemas/Amenity'}
+                items:
+                  $ref: '#/components/schemas/Amenity'
   /api/v1/csrf:
     get:
       summary: Get the session CSRF token
-      security: [{sessionCookie: []}]
       responses:
         '200':
           description: Header name and token; do not cache
@@ -136,93 +255,1947 @@ paths:
             application/json:
               schema:
                 type: object
-                required: [headerName, token]
-                properties: {headerName: {type: string}, token: {type: string}}
-        '401': {$ref: '#/components/responses/Unauthorized'}
+                required:
+                - headerName
+                - token
+                properties:
+                  headerName:
+                    type: string
+                  token:
+                    type: string
+  /login:
+    post:
+      summary: Sign in with a session
+      description: 'Access: Public. With the XMLHttpRequest header, returns 204 on success and 401 on failure; other
+        requests redirect. Rate limiting can return 429.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          description: Request rejected; non-API response format may differ.
+        '403':
+          description: Request rejected; non-API response format may differ.
+        '401':
+          description: Invalid credentials (XMLHttpRequest)
+        '429':
+          description: Too many attempts; Retry-After header indicates seconds
+      parameters:
+      - name: X-Requested-With
+        in: header
+        required: false
+        schema:
+          type: string
+          example: XMLHttpRequest
+      - &id001
+        $ref: '#/components/parameters/CsrfHeader'
+      requestBody:
+        required: true
+        content:
+          application/x-www-form-urlencoded:
+            schema:
+              type: object
+              properties:
+                username: &id013
+                  type: string
+                password:
+                  type: string
+                  format: password
+              required:
+              - username
+              - password
+  /logout:
+    post:
+      summary: Sign out
+      description: 'Access: Authenticated user. With XMLHttpRequest returns 204; otherwise redirects.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          description: Request rejected; non-API response format may differ.
+        '401':
+          description: Request rejected; non-API response format may differ.
+        '403':
+          description: Request rejected; non-API response format may differ.
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: X-Requested-With
+        in: header
+        required: false
+        schema:
+          type: string
+          example: XMLHttpRequest
+      - *id001
+  /api/v1/register:
+    post:
+      summary: Register a tenant or landlord
+      description: 'Access: Public.'
+      responses:
+        '201':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegisterInput'
+  /api/v1/session:
+    get:
+      summary: Read the current account
+      description: 'Access: Authenticated user.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+  /api/v1/listing-cards:
+    get:
+      summary: Search listing cards
+      description: 'Access: Public.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: district
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: province
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: ward
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: category
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: minRent
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: maxRent
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: minBedrooms
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: minArea
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: amenityId
+        in: query
+        required: false
+        schema:
+          type: integer
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          enum:
+          - 10
+          - 20
+          - 50
+          - 100
+          default: 10
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: secondary
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/v1/profile:
+    put:
+      summary: Update own profile
+      description: 'Access: Authenticated user.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/User'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+  /api/v1/profile/password:
+    put:
+      summary: Change password and invalidate session
+      description: 'Access: Authenticated user.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PasswordInput'
+  /api/v1/my-listings:
+    get:
+      summary: Search own listings
+      description: 'Access: Landlord.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CardPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: district
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: minRent
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: maxRent
+        in: query
+        required: false
+        schema:
+          type: number
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          enum:
+          - 10
+          - 20
+          - 50
+          - 100
+          default: 10
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: secondary
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/v1/my-listings/{id}:
+    get:
+      summary: Read own listing for editing
+      description: 'Access: Landlord owner.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ListingInput'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: &id002
+          type: integer
+          format: int64
+  /api/v1/my-listings/{id}/photos:
+    get:
+      summary: List photo identifiers for own listing
+      description: 'Access: Landlord owner.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items: *id002
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+    post:
+      summary: Upload a listing photo
+      description: 'Access: Landlord owner. Upload limit is 2 MiB; supported image content is validated.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              properties:
+                file:
+                  type: string
+                  format: binary
+              required:
+              - file
+  /api/v1/my-listings/{id}/photos/{photo}:
+    delete:
+      summary: Delete an owned listing photo
+      description: 'Access: Landlord owner.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: photo
+        in: path
+        required: true
+        schema: *id002
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+  /api/v1/listings/{id}/photos:
+    get:
+      summary: List public listing photo identifiers
+      description: 'Access: Public.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items: *id002
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+  /api/v1/favorites:
+    get:
+      summary: List own saved listings
+      description: 'Access: Tenant.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ListingCard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+  /api/v1/favorites/{id}:
+    post:
+      summary: Save a listing
+      description: 'Access: Tenant.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+    delete:
+      summary: Remove a saved listing
+      description: 'Access: Tenant.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+  /api/v1/viewings/mine:
+    get:
+      summary: Search own viewing requests
+      description: 'Access: Tenant.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViewingPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - &id003
+        name: title
+        in: query
+        required: false
+        schema:
+          type: string
+      - &id004
+        name: district
+        in: query
+        required: false
+        schema:
+          type: string
+      - &id005
+        name: tenantName
+        in: query
+        required: false
+        schema:
+          type: string
+      - &id006
+        name: status
+        in: query
+        required: false
+        schema:
+          type: string
+      - &id007
+        name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - &id008
+        name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - &id009
+        name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - &id010
+        name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          enum:
+          - 10
+          - 20
+          - 50
+          - 100
+          default: 10
+      - &id011
+        name: order
+        in: query
+        required: false
+        schema:
+          type: string
+      - &id012
+        name: secondary
+        in: query
+        required: false
+        schema:
+          type: string
+  /api/v1/viewings/received:
+    get:
+      summary: Search requests for owned listings
+      description: 'Access: Landlord.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ViewingPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - *id003
+      - *id004
+      - *id005
+      - *id006
+      - *id007
+      - *id008
+      - *id009
+      - *id010
+      - *id011
+      - *id012
+  /api/v1/viewings:
+    post:
+      summary: Create a viewing request
+      description: 'Access: Tenant.'
+      responses:
+        '201':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ViewingInput'
+            example:
+              listingId: 1
+              requestedAt: '2026-12-25T13:00:00'
+              message: Please arrange a viewing.
+  /api/v1/viewings/{id}/edit:
+    put:
+      summary: Revise a pending request
+      description: 'Access: Tenant owner.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ViewingChange'
+  /api/v1/viewings/{id}/cancel:
+    post:
+      summary: Cancel a viewing request
+      description: 'Access: Tenant owner.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+  /api/v1/viewings/{id}/respond:
+    post:
+      summary: Confirm or decline a viewing request
+      description: 'Access: Landlord owner. Confirmation checks scheduling conflicts for the same owner.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ViewingResponseInput'
+  /api/v1/listings/{id}/reviews:
+    get:
+      summary: Search reviews for a listing
+      description: 'Access: Public.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReviewPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - name: author
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: keyword
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: rating
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 1
+          maximum: 5
+      - name: from
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: to
+        in: query
+        required: false
+        schema:
+          type: string
+          format: date
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          enum:
+          - 10
+          - 20
+          - 50
+          - 100
+          default: 10
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: secondary
+        in: query
+        required: false
+        schema:
+          type: string
+    post:
+      summary: Create a review
+      description: 'Access: Tenant. A qualifying confirmed viewing is required.'
+      responses:
+        '201':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+            example:
+              rating: 5
+              comment: The details matched the visit.
+              cleanliness: 4
+              accuracy: 5
+  /api/v1/listings/{id}/reviews/{reviewId}:
+    put:
+      summary: Update own review
+      description: 'Access: Tenant author.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: reviewId
+        in: path
+        required: true
+        schema: *id002
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ReviewInput'
+    delete:
+      summary: Delete own review
+      description: 'Access: Tenant author.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: reviewId
+        in: path
+        required: true
+        schema: *id002
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+  /api/v1/notifications:
+    get:
+      summary: List own notifications
+      description: 'Access: Authenticated user.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+  /api/v1/notifications/{id}/read:
+    post:
+      summary: Mark notification read
+      description: 'Access: Authenticated recipient.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+  /api/v1/notifications/{id}/unread:
+    post:
+      summary: Mark notification unread
+      description: 'Access: Authenticated recipient.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+  /api/v1/admin/listings:
+    get:
+      summary: List pending listings
+      description: 'Access: Administrator.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/ListingCard'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+  /api/v1/admin/dashboard:
+    get:
+      summary: Get dashboard counts
+      description: 'Access: Administrator.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DashboardStats'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+  /api/v1/admin/audit:
+    get:
+      summary: List audit events
+      description: 'Access: Administrator.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+  /api/v1/admin/listings/{id}/{decision}:
+    post:
+      summary: Approve or reject a listing
+      description: 'Access: Administrator.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: decision
+        in: path
+        required: true
+        schema:
+          type: string
+          enum:
+          - approve
+          - reject
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+  /api/v1/admin/accounts:
+    get:
+      summary: Search accounts
+      description: 'Access: Administrator.'
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserPage'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: name
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: email
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: phone
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: role
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: enabled
+        in: query
+        required: false
+        schema:
+          type: boolean
+      - name: page
+        in: query
+        required: false
+        schema:
+          type: integer
+          minimum: 0
+          maximum: 100000
+          default: 0
+      - name: size
+        in: query
+        required: false
+        schema:
+          type: integer
+          enum:
+          - 10
+          - 20
+          - 50
+          - 100
+          default: 10
+      - name: order
+        in: query
+        required: false
+        schema:
+          type: string
+      - name: secondary
+        in: query
+        required: false
+        schema:
+          type: string
+    post:
+      summary: Create an account
+      description: 'Access: Administrator.'
+      responses:
+        '201':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+      security:
+      - sessionCookie: []
+      parameters:
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminAccountInput'
+  /api/v1/admin/accounts/{id}:
+    put:
+      summary: Change account role and enabled state
+      description: 'Access: Administrator.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '409':
+          $ref: '#/components/responses/Conflict'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AccessInput'
+  /api/v1/admin/accounts/{id}/profile:
+    put:
+      summary: Update an account profile
+      description: 'Access: Administrator.'
+      responses:
+        '204':
+          description: Success
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+      - *id001
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ProfileInput'
+  /photos/{id}:
+    get:
+      summary: Read a public listing photo
+      description: 'Access: Public.'
+      responses:
+        '200':
+          description: Success
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Request rejected; non-API response format may differ.
+        '404':
+          description: Request rejected; non-API response format may differ.
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+  /private-photos/{id}:
+    get:
+      summary: Read a restricted listing photo
+      description: 'Access: Listing owner or administrator.'
+      responses:
+        '200':
+          description: Success
+          content:
+            image/*:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Request rejected; non-API response format may differ.
+        '401':
+          description: Request rejected; non-API response format may differ.
+        '403':
+          description: Request rejected; non-API response format may differ.
+        '404':
+          description: Request rejected; non-API response format may differ.
+      security:
+      - sessionCookie: []
+      parameters:
+      - name: id
+        in: path
+        required: true
+        schema: *id002
+  /listings/export:
+    get:
+      summary: Export own listings as CSV
+      description: 'Access: Landlord.'
+      responses:
+        '200':
+          description: Success
+          content:
+            text/csv:
+              schema:
+                type: string
+                format: binary
+        '400':
+          description: Request rejected; non-API response format may differ.
+        '401':
+          description: Request rejected; non-API response format may differ.
+        '403':
+          description: Request rejected; non-API response format may differ.
+      security:
+      - sessionCookie: []
 components:
   securitySchemes:
-    sessionCookie: {type: apiKey, in: cookie, name: JSESSIONID}
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
   parameters:
     CsrfHeader:
       name: X-CSRF-TOKEN
       in: header
       required: true
       description: Use the header name and token from GET /api/v1/csrf in the same session.
-      schema: {type: string}
+      schema:
+        type: string
   responses:
     BadRequest:
       description: Invalid JSON or input
-      content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
     Unauthorized:
       description: Login required; missing CSRF may return 403 before authentication
-      content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
     Forbidden:
       description: Forbidden or invalid CSRF token
-      content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
     NotFound:
       description: Listing not found
-      content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
+    Conflict:
+      description: The requested action conflicts with the current state or a business rule.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ApiError'
   schemas:
     ListingInput:
       type: object
-      required: [title, district, address, monthlyRent, bedrooms, area, description]
+      required:
+      - title
+      - district
+      - address
+      - monthlyRent
+      - bedrooms
+      - area
+      - description
       properties:
-        title: {type: string, minLength: 1, maxLength: 160}
-        district: {type: string, minLength: 1, maxLength: 120}
-        address: {type: string, minLength: 1, maxLength: 250}
-        monthlyRent: {type: integer, minimum: 1, maximum: 99999999999999}
-        bedrooms: {type: integer, minimum: 0, maximum: 100}
-        area: {type: integer, minimum: 1, maximum: 100000}
-        description: {type: string, minLength: 1, maxLength: 3000}
-        amenityIds: {type: array, maxItems: 20, items: {type: integer, format: int64}}
+        title:
+          type: string
+          minLength: 1
+          maxLength: 160
+        district:
+          type: string
+          minLength: 1
+          maxLength: 120
+        address:
+          type: string
+          minLength: 1
+          maxLength: 250
+        monthlyRent:
+          type: integer
+          minimum: 1
+          maximum: 99999999999999
+        bedrooms:
+          type: integer
+          minimum: 0
+          maximum: 100
+        area:
+          type: integer
+          minimum: 1
+          maximum: 100000
+        description:
+          type: string
+          minLength: 1
+          maxLength: 3000
+        amenityIds:
+          type: array
+          maxItems: 20
+          items:
+            type: integer
+            format: int64
+        category:
+          type: string
+          enum:
+          - ROOM
+          - APARTMENT
+          - HOUSE
+          - OTHER
+        province:
+          type: string
+          nullable: true
+          maxLength: 120
+        ward:
+          type: string
+          nullable: true
+          maxLength: 120
     Amenity:
       type: object
-      required: [id, name]
+      required:
+      - id
+      - name
       properties:
-        id: {type: integer, format: int64}
-        name: {type: string}
+        id:
+          type: integer
+          format: int64
+        name:
+          type: string
     ListingDetails:
       type: object
-      required: [id, title, district, address, monthlyRent, bedrooms, area, description, amenities]
+      required:
+      - id
+      - title
+      - district
+      - address
+      - monthlyRent
+      - bedrooms
+      - area
+      - description
+      - amenities
       properties:
-        id: {type: integer, format: int64}
-        title: {type: string}
-        district: {type: string}
-        address: {type: string}
-        monthlyRent: {type: number}
-        bedrooms: {type: integer}
-        area: {type: integer}
-        description: {type: string}
-        amenities: {type: array, items: {type: string}}
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        district:
+          type: string
+        address:
+          type: string
+        monthlyRent:
+          type: number
+        bedrooms:
+          type: integer
+        area:
+          type: integer
+        description:
+          type: string
+        amenities:
+          type: array
+          items:
+            type: string
+        ownerName:
+          type: string
+          nullable: true
+        ownerPhone:
+          type: string
+          nullable: true
     Listing:
       type: object
-      required: [id, title, district, address, monthlyRent, bedrooms, area, description, createdAt]
+      required:
+      - id
+      - title
+      - district
+      - address
+      - monthlyRent
+      - bedrooms
+      - area
+      - description
+      - createdAt
       properties:
-        id: {type: integer, format: int64}
-        title: {type: string}
-        district: {type: string}
-        address: {type: string}
-        monthlyRent: {type: number, description: Monthly rent in Vietnamese dong}
-        bedrooms: {type: integer}
-        area: {type: integer, description: Area in square meters}
-        description: {type: string}
-        createdAt: {type: string, example: '2026-12-09T14:30:00', description: Local time without a timezone}
+        id:
+          type: integer
+          format: int64
+        title:
+          type: string
+        district:
+          type: string
+        address:
+          type: string
+        monthlyRent:
+          type: number
+          description: Monthly rent in Vietnamese dong
+        bedrooms:
+          type: integer
+        area:
+          type: integer
+          description: Area in square meters
+        description:
+          type: string
+        createdAt:
+          type: string
+          example: '2026-12-09T14:30:00'
+          description: Local time without a timezone
     ListingPage:
       type: object
-      required: [content, pageNumber, pageSize, totalElements, totalPages, first, last]
+      required:
+      - content
+      - pageNumber
+      - pageSize
+      - totalElements
+      - totalPages
+      - first
+      - last
       properties:
-        content: {type: array, items: {$ref: '#/components/schemas/Listing'}}
-        pageNumber: {type: integer}
-        pageSize: {type: integer}
-        totalElements: {type: integer, format: int64}
-        totalPages: {type: integer}
-        first: {type: boolean}
-        last: {type: boolean}
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Listing'
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements:
+          type: integer
+          format: int64
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
     ApiError:
       type: object
-      required: [status, message, timestamp, fieldErrors]
+      required:
+      - status
+      - message
+      - timestamp
+      - fieldErrors
       properties:
-        status: {type: integer}
-        message: {type: string}
-        timestamp: {type: string, format: date-time}
-        fieldErrors: {type: object, additionalProperties: {type: string}}
+        status:
+          type: integer
+        message:
+          type: string
+        timestamp:
+          type: string
+          format: date-time
+        fieldErrors:
+          type: object
+          additionalProperties:
+            type: string
+    User:
+      type: object
+      properties:
+        id: *id002
+        name: *id013
+        email: *id013
+        phone:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum:
+          - TENANT
+          - LANDLORD
+          - ADMIN
+        enabled:
+          type: boolean
+    RegisterInput:
+      type: object
+      properties:
+        name:
+          type: string
+          maxLength: 120
+        email:
+          type: string
+          format: email
+          maxLength: 190
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 72
+        confirmPassword:
+          type: string
+          format: password
+        role:
+          type: string
+          enum:
+          - TENANT
+          - LANDLORD
+      required:
+      - name
+      - email
+      - password
+      - confirmPassword
+      - role
+    AdminAccountInput:
+      type: object
+      properties:
+        name: *id013
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+          format: password
+          minLength: 8
+        role:
+          type: string
+          enum:
+          - TENANT
+          - LANDLORD
+          - ADMIN
+      required:
+      - name
+      - email
+      - password
+      - role
+    ProfileInput:
+      type: object
+      properties:
+        name: *id013
+        phone:
+          type: string
+          nullable: true
+      required:
+      - name
+    PasswordInput:
+      type: object
+      properties:
+        currentPassword:
+          type: string
+          format: password
+        newPassword:
+          type: string
+          format: password
+        confirmPassword:
+          type: string
+          format: password
+      required:
+      - currentPassword
+      - newPassword
+      - confirmPassword
+    AccessInput:
+      type: object
+      properties:
+        role:
+          type: string
+          enum:
+          - TENANT
+          - LANDLORD
+          - ADMIN
+        enabled:
+          type: boolean
+      required:
+      - role
+      - enabled
+    ListingCard:
+      type: object
+      properties:
+        id: *id002
+        title: *id013
+        district: *id013
+        address: *id013
+        monthlyRent:
+          type: number
+        bedrooms:
+          type: integer
+        area:
+          type: integer
+        status: *id013
+        category: *id013
+        photoId:
+          type: integer
+          format: int64
+          nullable: true
+    ViewingInput:
+      type: object
+      properties:
+        listingId: *id002
+        requestedAt: &id014
+          type: string
+          example: '2026-12-25T13:00:00'
+          description: Local date and time without an offset.
+        message:
+          type: string
+          nullable: true
+          maxLength: 500
+      required:
+      - listingId
+      - requestedAt
+    ViewingChange:
+      type: object
+      properties:
+        requestedAt: *id014
+        message:
+          type: string
+          nullable: true
+          maxLength: 500
+      required:
+      - requestedAt
+    ViewingResponseInput:
+      type: object
+      properties:
+        status:
+          type: string
+          enum:
+          - CONFIRMED
+          - DECLINED
+      required:
+      - status
+    Viewing:
+      type: object
+      properties:
+        id: *id002
+        listingId: *id002
+        title: *id013
+        tenant: *id013
+        requestedAt: *id014
+        status: *id013
+        message:
+          type: string
+          nullable: true
+    ReviewInput:
+      type: object
+      properties:
+        rating:
+          type: integer
+          minimum: 1
+          maximum: 5
+        comment:
+          type: string
+          maxLength: 1500
+        cleanliness:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 5
+        accuracy:
+          type: integer
+          nullable: true
+          minimum: 1
+          maximum: 5
+      required:
+      - rating
+      - comment
+    Review:
+      type: object
+      properties:
+        id: *id002
+        author: *id013
+        rating:
+          type: integer
+        comment: *id013
+        cleanliness:
+          type: integer
+          nullable: true
+        accuracy:
+          type: integer
+          nullable: true
+        createdAt: *id014
+        mine:
+          type: boolean
+    Notification:
+      type: object
+      properties:
+        id: *id002
+        message: *id013
+        readFlag:
+          type: boolean
+        createdAt: *id014
+    AuditEvent:
+      type: object
+      properties:
+        id: *id002
+        actor: *id013
+        action: *id013
+        resourceType: *id013
+        resourceId: *id002
+        createdAt: *id014
+    DashboardStats:
+      type: object
+      properties:
+        accounts:
+          type: integer
+          format: int64
+        available:
+          type: integer
+          format: int64
+        archived:
+          type: integer
+          format: int64
+        pending:
+          type: integer
+          format: int64
+        confirmed:
+          type: integer
+          format: int64
+        declined:
+          type: integer
+          format: int64
+        cancelled:
+          type: integer
+          format: int64
+        expired:
+          type: integer
+          format: int64
+    CardPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ListingCard'
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements: *id002
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+    UserPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/User'
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements: *id002
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+    ViewingPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Viewing'
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements: *id002
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+    ReviewPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Review'
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements: *id002
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+    NotificationPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notification'
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements: *id002
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
+    AuditPage:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/AuditEvent'
+        pageNumber:
+          type: integer
+        pageSize:
+          type: integer
+        totalElements: *id002
+        totalPages:
+          type: integer
+        first:
+          type: boolean
+        last:
+          type: boolean
