@@ -2,9 +2,11 @@
 
 Các sơ đồ Mermaid mô tả cấu trúc hiện tại ở mức tổng quan. GitHub hỗ trợ hiển thị và chỉnh sửa Mermaid; nhóm cần đối chiếu schema và mã trước khi nộp. Tên thành viên, nơi triển khai và số liệu thực tế cần được nhóm bổ sung sau.
 
-Các ảnh [kiến trúc cũ](diagrams/Kien-truc-he-thong.png), [luồng lịch xem](diagrams/Luong-lich-xem.png) và [sơ đồ quan hệ](../database/ERD-quan-he-hien-tai.png) được giữ để tham khảo; ảnh kiến trúc và ERD cần cập nhật theo React và schema mới trước khi đưa vào báo cáo hoặc slide.
+Sơ đồ chi tiết có thể chỉnh sửa bằng [diagrams.net](diagrams/ERD-chi-tiet.drawio), kèm ba hình: [tin và tiện nghi](diagrams/ERD-01-tin-va-tien-nghi.png), [yêu thích và đánh giá](diagrams/ERD-02-yeu-thich-va-danh-gia.png), [lịch và thông báo](diagrams/ERD-03-lich-va-thong-bao.png). Các hình cũ được giữ để tham khảo.
 
 ## Kiến trúc ứng dụng
+
+[Hình kiến trúc React, Spring Boot và MySQL](diagrams/Kien-truc-React-Spring-MySQL.png) được dùng trong báo cáo Word.
 
 ```mermaid
 flowchart LR
@@ -54,6 +56,8 @@ erDiagram
         bigint owner_id FK
         varchar title
         varchar district
+        varchar province
+        varchar ward
         varchar address
         decimal monthly_rent
         int bedrooms
@@ -155,7 +159,7 @@ Theo khóa và ràng buộc hiện có, một số phụ thuộc hàm chính là
 | Quan hệ | Phụ thuộc |
 | --- | --- |
 | accounts | `id → email, name, password_hash, phone, role, enabled, security_version`; `email → id` |
-| listings | `id → owner_id, title, district, address, monthly_rent, bedrooms, area, status, description, created_at` |
+| listings | `id → owner_id, title, district, province, ward, address, monthly_rent, bedrooms, area, category, status, description, created_at` |
 | viewing_requests | `id → listing_id, tenant_id, requested_at, created_at, status, message` |
 | amenities | `id → name`; `name → id` |
 | listing_amenities | `(listing_id, amenity_id)` là khóa ghép; không có thuộc tính không khóa |

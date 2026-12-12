@@ -1,14 +1,19 @@
 # Frontend React
 
-Giao diện React + Vite cho House Rental Finder. Hướng dẫn chuẩn bị MySQL và chạy backend nằm ở [README chính](../README.md).
+React and Vite frontend for House Rental Finder. See the [main README](../README.md) for MySQL and backend setup.
 
-Sau khi backend chạy tại `http://localhost:8080`, mở PowerShell trong `frontend`:
+After starting the backend at `http://localhost:8080`, open PowerShell in `frontend/`:
 
 ```powershell
 npm ci
 npm run dev
 ```
 
-Mở địa chỉ Vite in ra, thường là `http://localhost:5173`. Dùng `npm run build` để kiểm tra bản build; `dist/` là thư mục sinh ra và không đưa lên Git.
+Open the address printed by Vite, normally `http://localhost:5173`. Run `npm run build` to verify the production build; generated `dist/` files are ignored by Git.
 
-`src/pages/` chia màn hình theo khu vực: `Public.jsx` cho tìm nhà và đăng nhập, `Landlord.jsx` cho tin của chủ nhà, `Tenant.jsx` cho lịch và yêu thích, `Admin.jsx` cho quản trị, `Account.jsx` cho hồ sơ và thông báo. `src/main.jsx` điều hướng; `src/shared.jsx` chứa các thành phần dùng chung; `src/api.js` thực hiện yêu cầu HTTP và CSRF; `src/style.css` chứa giao diện. `vite.config.js` chuyển yêu cầu `/api`, `/login`, `/logout` và ảnh tới backend. Khi triển khai, `nginx.conf` thực hiện việc này trong Docker; cấu hình triển khai cần được kiểm tra trên môi trường thật.
+`src/pages/` contains the public, landlord, tenant, admin and account screens.
+`src/main.jsx` handles navigation; `src/shared.jsx` contains shared components;
+`src/api.js` handles HTTP and CSRF; `src/style.css` contains the styles.
+`vite.config.js` proxies API, login, logout and photo requests during development.
+In Docker, `nginx.conf.template` uses `PORT` and `BACKEND_UPSTREAM` for the
+equivalent routing. Deployment still needs to be tested in the target environment.
