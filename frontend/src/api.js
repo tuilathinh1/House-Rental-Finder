@@ -3,7 +3,9 @@ async function requestNetwork(path, options) {
     return await fetch(path, options);
   } catch (error) {
     if (error instanceof TypeError) {
-      throw new Error("Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại.");
+      throw new Error(
+        "Không thể kết nối máy chủ. Vui lòng kiểm tra kết nối và thử lại.",
+      );
     }
     throw error;
   }

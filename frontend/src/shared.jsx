@@ -27,10 +27,15 @@ export function useSingleSubmission() {
   const gate = useRef(null);
   if (!gate.current) gate.current = createSubmissionGate();
   const [busy, setBusy] = useState(false);
-  const run = (task) => gate.current(async () => {
-    setBusy(true);
-    try { await task(); } finally { setBusy(false); }
-  });
+  const run = (task) =>
+    gate.current(async () => {
+      setBusy(true);
+      try {
+        await task();
+      } finally {
+        setBusy(false);
+      }
+    });
   return { busy, run };
 }
 export function useLoad(path, initial = null) {

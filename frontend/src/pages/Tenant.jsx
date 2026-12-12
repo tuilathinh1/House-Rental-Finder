@@ -1,6 +1,16 @@
 import React, { useEffect, useState } from "react";
 import { api, login } from "../api";
-import { kinds, statuses, money, go, useLoad, useSingleSubmission, Alert, Action, Card } from "../shared";
+import {
+  kinds,
+  statuses,
+  money,
+  go,
+  useLoad,
+  useSingleSubmission,
+  Alert,
+  Action,
+  Card,
+} from "../shared";
 
 export function Favorites() {
   const list = useLoad("/api/v1/favorites", []);
@@ -47,17 +57,17 @@ export function Viewings({ user }) {
   async function save(e) {
     e.preventDefault();
     await saveSubmit.run(async () => {
-    try {
-      await api(`/api/v1/viewings/${editing}/edit`, {
-        method: "PUT",
-        body: { requestedAt: time, message },
-      });
-      setEditing(null);
-      list.reload();
-      setError("");
-    } catch (x) {
-      setError(x.message);
-    }
+      try {
+        await api(`/api/v1/viewings/${editing}/edit`, {
+          method: "PUT",
+          body: { requestedAt: time, message },
+        });
+        setEditing(null);
+        list.reload();
+        setError("");
+      } catch (x) {
+        setError(x.message);
+      }
     });
   }
   return (
@@ -103,7 +113,9 @@ export function Viewings({ user }) {
                     onChange={(e) => setMessage(e.target.value)}
                   />
                 </label>
-                <button disabled={saveSubmit.busy}>{saveSubmit.busy ? "Đang lưu…" : "Lưu"}</button>
+                <button disabled={saveSubmit.busy}>
+                  {saveSubmit.busy ? "Đang lưu…" : "Lưu"}
+                </button>
                 <button
                   type="button"
                   className="secondary"
