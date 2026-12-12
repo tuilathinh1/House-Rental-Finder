@@ -167,6 +167,8 @@ export function Mine() {
 const blankListing = {
   title: "",
   district: "",
+  province: "",
+  ward: "",
   address: "",
   category: "ROOM",
   monthlyRent: "",
@@ -180,6 +182,30 @@ export function ListingEditor({ id }) {
     [amenities, setAmenities] = useState([]),
     [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
+  const [provinces, setProvinces] = useState([]);
+  const [wards, setWards] = useState([]);
+  const [locationError, setLocationError] = useState("");
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch("https://provinces.open-api.vn/api/v2/p/", { signal: controller.signal })
+      .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+      .then(setProvinces)
+      .catch((e) => { if (e.name !== "AbortError") setLocationError("Không tải được tỉnh/thành phố. Kiểm tra mạng và tải lại trang."); });
+    return () => controller.abort();
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    setWards([]);
+    const province = provinces.find((p) => p.name === f.province);
+    if (province) {
+      setLocationError("");
+      fetch(`https://provinces.open-api.vn/api/v2/p/${province.code}?depth=2`, { signal: controller.signal })
+        .then((r) => { if (!r.ok) throw new Error(); return r.json(); })
+        .then((data) => setWards(data.wards || []))
+        .catch((e) => { if (e.name !== "AbortError") setLocationError("Không tải được phường/xã. Kiểm tra mạng và tải lại trang."); });
+    }
+    return () => controller.abort();
+  }, [f.province, provinces]);
   useEffect(() => {
     api("/api/v1/amenities")
       .then(setAmenities)
@@ -189,7 +215,14 @@ export function ListingEditor({ id }) {
         .then(setF)
         .catch((x) => setError(x.message));
   }, [id]);
-  const change = (e) => setF({ ...f, [e.target.name]: e.target.value });
+  const change = (e) => {
+    const { name, value } = e.target;
+    setF((old) => ({
+      ...old, [name]: value,
+      ...(name === "province" ? { ward: "", district: "" } : {}),
+      ...(name === "ward" ? { district: value } : {}),
+    }));
+  };
   const check = (e) =>
     setF({
       ...f,
@@ -225,6 +258,7 @@ export function ListingEditor({ id }) {
       <h1>{id ? "Sửa tin" : "Đăng tin nhà"}</h1>
       <p>Tin mới sẽ được quản trị viên duyệt trước khi hiển thị.</p>
       <Alert error={error} />
+      <Alert error={locationError} />
       <form onSubmit={save} className="stack">
         <label>
           Tiêu đề
@@ -251,23 +285,28 @@ export function ListingEditor({ id }) {
           </select>
         </label>
         <label>
-          Khu vực
-          <input
-            name="district"
-            required
-            maxLength="120"
-            value={f.district}
-            onChange={change}
-          />
+          Tỉnh / thành phố
+          <select name="province" required value={f.province || ""} onChange={change}>
+            <option value="">Chọn tỉnh / thành phố</option>
+            {provinces.map((p) => <option key={p.code} value={p.name}>{p.name}</option>)}
+          </select>
         </label>
         <label>
-          Địa chỉ
+          Phường / xã
+          <select name="ward" required value={f.ward || ""} onChange={change} disabled={!f.province || !wards.length}>
+            <option value="">Chọn phường / xã</option>
+            {wards.map((w) => <option key={w.code} value={w.name}>{w.name}</option>)}
+          </select>
+        </label>
+        <label>
+          Số nhà và tên đường
           <input
             name="address"
             required
             maxLength="250"
             value={f.address}
             onChange={change}
+            placeholder="Ví dụ: 12 đường Võ Văn Ngân"
           />
         </label>
         <label>
@@ -329,7 +368,7 @@ export function ListingEditor({ id }) {
             </label>
           ))}
         </fieldset>
-        <button disabled={busy}>{busy ? "Đang lưu…" : "Lưu tin"}</button>
+        <button disabled={busy || !f.province || !f.ward || !wards.some((w) => w.name === f.ward)}>{busy ? "Đang lưu…" : "Lưu tin"}</button>
       </form>
     </section>
   );

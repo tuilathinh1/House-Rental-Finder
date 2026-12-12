@@ -1,25 +1,25 @@
 # Sơ đồ và thiết kế hiện tại
 
-Các sơ đồ dưới đây mô tả phiên bản mã nguồn hiện tại. GitHub hỗ trợ hiển thị khối Mermaid trong Markdown; nhóm có thể sửa trực tiếp nội dung sơ đồ khi thay đổi hệ thống. Tên thành viên, nơi triển khai và số liệu thực tế cần được nhóm bổ sung sau.
+Các sơ đồ Mermaid mô tả cấu trúc hiện tại ở mức tổng quan. GitHub hỗ trợ hiển thị và chỉnh sửa Mermaid; nhóm cần đối chiếu schema và mã trước khi nộp. Tên thành viên, nơi triển khai và số liệu thực tế cần được nhóm bổ sung sau.
 
-Để chèn vào báo cáo hoặc slide, dùng [sơ đồ kiến trúc](diagrams/Kien-truc-he-thong.png), [luồng lịch xem](diagrams/Luong-lich-xem.png) và [sơ đồ quan hệ](../database/ERD-quan-he-hien-tai.png). Các khối Mermaid bên dưới là nguồn văn bản có thể chỉnh sửa; khi thay đổi mã, cần cập nhật cả nguồn và ảnh tương ứng.
+Các ảnh [kiến trúc cũ](diagrams/Kien-truc-he-thong.png), [luồng lịch xem](diagrams/Luong-lich-xem.png) và [sơ đồ quan hệ](../database/ERD-quan-he-hien-tai.png) được giữ để tham khảo; ảnh kiến trúc và ERD cần cập nhật theo React và schema mới trước khi đưa vào báo cáo hoặc slide.
 
 ## Kiến trúc ứng dụng
 
 ```mermaid
 flowchart LR
     U["Người dùng<br/>Khách · Người thuê · Chủ nhà · Quản trị"]
-    B["Trình duyệt<br/>HTML · CSS · JavaScript"]
+    B["Trình duyệt<br/>React · HTML · CSS"]
     S["Spring Security<br/>Phiên đăng nhập · phân quyền · CSRF"]
-    C["Controllers và view<br/>Web MVC · Thymeleaf · API JSON"]
+    C["Controllers<br/>API JSON · Web MVC cũ"]
     V["Services<br/>Quy tắc nghiệp vụ · giao dịch"]
     R["Repositories<br/>Spring Data JPA"]
-    D[("Cơ sở dữ liệu<br/>H2 chạy thử · MySQL profile")]
+    D[("Cơ sở dữ liệu<br/>MySQL · H2 kiểm thử")]
     U --> B --> S --> C --> V --> R --> D
     D --> R --> V --> C --> B
 ```
 
-Thymeleaf được xử lý ở máy chủ, trình duyệt nhận HTML. API JSON công khai gồm tìm kiếm `GET /api/v1/listings`, xem chi tiết `GET /api/v1/listings/{id}` và danh sách `GET /api/v1/amenities`; chủ nhà cũng có thể tạo, sửa và lưu trữ tin qua API đã xác thực. H2 mặc định chạy trong bộ nhớ và không giữ dữ liệu sau khi tắt. Profile MySQL dành cho cơ sở dữ liệu lưu trữ lâu dài.
+React gọi API JSON của Spring Boot; khi phát triển, Vite chuyển các yêu cầu API đến backend cùng phiên đăng nhập. MySQL là cấu hình mặc định; H2 được dùng riêng cho kiểm thử hoặc chạy thử. Giao diện Thymeleaf cũ vẫn được giữ để đối chiếu. Xem [API](API.md) và [hướng dẫn chạy](huong-dan/01-CHAY-DU-AN.md).
 
 ## Sơ đồ thực thể và quan hệ
 
@@ -58,6 +58,7 @@ erDiagram
         decimal monthly_rent
         int bedrooms
         int area
+        varchar category
         varchar status
         varchar description
         datetime created_at

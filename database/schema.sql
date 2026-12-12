@@ -99,6 +99,8 @@ CREATE TABLE `listings` (
   `created_at` datetime(6) NOT NULL,
   `description` varchar(3000) COLLATE utf8mb4_unicode_ci NOT NULL,
   `district` varchar(120) COLLATE utf8mb4_unicode_ci NOT NULL,
+  `province` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `ward` varchar(120) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `monthly_rent` decimal(14,0) NOT NULL,
   `status` varchar(20) COLLATE utf8mb4_unicode_ci NOT NULL,
   `title` varchar(160) COLLATE utf8mb4_unicode_ci NOT NULL,
