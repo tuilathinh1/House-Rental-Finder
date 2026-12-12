@@ -159,6 +159,23 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=h2,demo"
 Run the React frontend in another terminal as above. H2 data is lost when the backend
 stops. Address dropdowns and street suggestions require external services.
 
+## Troubleshooting on Windows
+
+- **Use PowerShell, not Command Prompt.** Commands in this README use PowerShell
+  syntax such as `$HOME` and `$env:`. In Command Prompt, `cd $HOME\Desktop` fails
+  with "The system cannot find the path specified." A PowerShell prompt starts with
+  `PS`; type `powershell` to switch, or set Windows PowerShell as the default
+  profile in Windows Terminal settings.
+- **The first backend start is slow.** Maven downloads dependencies before the
+  application starts. Wait for a line containing `Started HouseRentalApplication`
+  before opening the frontend.
+- **Use a third window for other commands.** The backend and the Vite dev server
+  each keep their window busy. Run `git`, `npm test` and `npm run build` in another
+  PowerShell window.
+- **HTTP 500 when saving favorites or managing listings with XAMPP.** The backend
+  is running against MariaDB without the dialect setting. See
+  [Using XAMPP (MariaDB)](#using-xampp-mariadb).
+
 ## Verification
 
 Observed on 12 December 2026 for the checked revision and environments:
