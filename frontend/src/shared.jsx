@@ -57,11 +57,18 @@ export function Alert({ error }) {
     </p>
   ) : null;
 }
-export function Action({ children, run, reload, danger = false }) {
+//export function Action({ children, run, reload, danger = false }) {
+export function Action({
+  children,
+  run,
+  reload,
+  danger = false,
+  confirmText = "Bạn có chắc chắn muốn thực hiện?",
+}) {
   const [error, setError] = useState(""),
     [busy, setBusy] = useState(false);
   const click = async () => {
-    if (danger && !confirm("Bạn có chắc chắn muốn thực hiện?")) return;
+    if (danger && !confirm(confirmText)) return;
     setBusy(true);
     try {
       await run();
