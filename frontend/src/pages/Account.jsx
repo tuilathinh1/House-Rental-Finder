@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api, login } from "../api";
-import { kinds, statuses, money, go, useLoad, Alert, Action, Card } from "../shared";
+import { kinds, statuses, money, go, useLoad, useSingleSubmission, Alert, Action, Card } from "../shared";
 
 export function Notifications() {
   const [page, setPage] = useState(0);
@@ -64,8 +64,11 @@ export function Profile({ user, setUser }) {
   useEffect(() => {
     if (user) setForm({ name: user.name || "", phone: user.phone || "" });
   }, [user]);
+  const profileSubmit = useSingleSubmission();
+  const passwordSubmit = useSingleSubmission();
   async function update(e) {
     e.preventDefault();
+    await profileSubmit.run(async () => {
     try {
       setUser(await api("/api/v1/profile", { method: "PUT", body: form }));
       setMsg("Đã cập nhật hồ sơ.");
@@ -73,9 +76,11 @@ export function Profile({ user, setUser }) {
     } catch (x) {
       setError(x.message);
     }
+    });
   }
   async function password(e) {
     e.preventDefault();
+    await passwordSubmit.run(async () => {
     try {
       await api("/api/v1/profile/password", { method: "PUT", body: pw });
       setUser(null);
@@ -83,6 +88,7 @@ export function Profile({ user, setUser }) {
     } catch (x) {
       setError(x.message);
     }
+    });
   }
   if (!user)
     return (
@@ -113,7 +119,7 @@ export function Profile({ user, setUser }) {
               onChange={(e) => setForm({ ...form, phone: e.target.value })}
             />
           </label>
-          <button>Lưu hồ sơ</button>
+          <button disabled={profileSubmit.busy}>{profileSubmit.busy ? "Đang lưu…" : "Lưu hồ sơ"}</button>
         </form>
       </div>
       <div className="panel">
@@ -134,7 +140,7 @@ export function Profile({ user, setUser }) {
               />
             </label>
           ))}
-          <button>Đổi mật khẩu</button>
+          <button disabled={passwordSubmit.busy}>{passwordSubmit.busy ? "Đang lưu…" : "Đổi mật khẩu"}</button>
         </form>
       </div>
     </section>
