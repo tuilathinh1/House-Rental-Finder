@@ -12,8 +12,9 @@ The older Thymeleaf interface remains in the backend for reference.
 
 - Huỳnh Trịnh Phúc Thịnh - ITCSIU22230: backend and database, local MySQL
   verification, Railway configuration and selected public workflow checks.
-- Nguyễn Tấn Hiếu - ITCSIU22045: individual contributions to be completed by
-  the member.
+- Nguyễn Tấn Hiếu - ITCSIU22045: frontend usability and tests (confirmation,
+  success and retry messages, small-screen fixes, 18 frontend tests), local
+  XAMPP (MariaDB) setup and Windows troubleshooting notes, and screenshots.
 
 ## Public application
 
@@ -277,7 +278,6 @@ Main endpoint groups include `/api/v1/listing-cards` for public search,
 - [Home on mobile](docs/screenshots/home-mobile.png)
 - [Home on tablet](docs/screenshots/home-tablet.png)
 - [Listing search results](docs/screenshots/listing-results.png)
-
 - [Administrator dashboard on mobile](docs/screenshots/admin-dashboard-mobile.png)
 - [Landlord listings](docs/screenshots/landlord-listings.png)
 - [Saved listing confirmation on mobile](docs/screenshots/listing-saved-mobile.png)
