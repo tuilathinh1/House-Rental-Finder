@@ -40,7 +40,8 @@ manual testing belongs to `owner@test.com`.
 | `frontend/` | React application |
 | `backend/` | Spring Boot application and Java tests |
 | `database/` | MySQL schema, update scripts and ERD |
-| `docs/` | Technical report, API notes and diagrams |
+| `docs/` | API notes, technical guides and diagrams |
+| `submission/` | Technical report (Word and PDF) |
 | `scripts/` | Development helper scripts |
 | `.github/workflows/` | GitHub Actions build and tests |
 
@@ -186,8 +187,8 @@ Do not commit `.env`, real credentials, personal data or generated build directo
 
 ## Submission documents
 
-- [English technical report (Word, submission review)](docs/House-Rental-Finder-Technical-Report-Submission-Review.docx)
-- [English technical report (PDF, submission review)](docs/House-Rental-Finder-Technical-Report-Submission-Review.pdf)
+- [English technical report (Word, submission review)](submission/report/House-Rental-Finder-Technical-Report-Submission-Review.docx)
+- [English technical report (PDF, submission review)](submission/report/House-Rental-Finder-Technical-Report-Submission-Review.pdf)
 - [English API overview](docs/API-EN.md)
 - [Final testing and submission guide](docs/FINAL-TEST-GUIDE.md)
 - [Railway deployment preparation](docs/RAILWAY-DEPLOYMENT.md)
@@ -195,4 +196,4 @@ Do not commit `.env`, real credentials, personal data or generated build directo
 The report is a review copy: complete and confirm the members' individual
 contributions and reflections, review the AI-use account, and verify the rubric
 before submission.
-See the [requirements checklist](docs/REQUIREMENTS-STATUS.md), [team responsibilities](docs/TEAM-RESPONSIBILITIES.md), [Git workflow](docs/TEAM-GIT-WORKFLOW.md) and the [presentation plan](docs/PRESENTATION-PLAN.md).
+See the [requirements checklist](docs/REQUIREMENTS-STATUS.md), [team responsibilities](docs/TEAM-RESPONSIBILITIES.md) and [Git workflow](docs/TEAM-GIT-WORKFLOW.md).
