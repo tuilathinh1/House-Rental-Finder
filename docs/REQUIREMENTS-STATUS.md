@@ -16,8 +16,9 @@ review the original assignment before submission.
 
 - Deploy with MySQL, confirm data persists and verify the public HTTPS URL.
 - Prepare separate public test accounts for tenant, landlord and administrator.
-- Check CRUD coverage for four entities and at least five filters for each required
-  entity. Document any exceptions rather than counting unsupported operations.
+- Review the [CRUD and filter matrix](CRUD-AND-FILTERS.md) and verify the four
+  workflows on MySQL. Account deactivation and viewing cancellation preserve rows;
+  confirm that these satisfy the rubric before treating them as DELETE.
 - Confirm how the instructor counts many-to-many associative tables. The schema has
   a pure junction table `listing_amenities`; `favorites` and `reviews` connect
   accounts and listings and contain additional attributes.
