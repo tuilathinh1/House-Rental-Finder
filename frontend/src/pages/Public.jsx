@@ -865,6 +865,7 @@ function ReviewEntry({ review, listingId, reload }) {
               </button>
               <Action
                 danger
+                confirmText="Xóa đánh giá của bạn cho tin này?"
                 reload={reload}
                 run={() =>
                   api(`/api/v1/listings/${listingId}/reviews/${review.id}`, {

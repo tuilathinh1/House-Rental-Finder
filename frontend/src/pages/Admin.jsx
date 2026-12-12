@@ -108,6 +108,7 @@ export function Admin() {
                 </Action>
                 <Action
                   danger
+                  confirmText="Từ chối tin này? Chủ nhà có thể sửa tin để gửi duyệt lại."
                   reload={pending.reload}
                   run={() =>
                     api(`/api/v1/admin/listings/${x.id}/reject`, {
