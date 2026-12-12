@@ -130,6 +130,7 @@ export function Mine() {
                     <a href={`#/tin/anh/${item.id}`}>Quản lý ảnh</a>
                     <Action
                       danger
+                      confirmText="Ẩn tin này khỏi trang tìm kiếm?"
                       reload={list.reload}
                       run={() =>
                         api(`/api/v1/listings/${item.id}`, { method: "DELETE" })
@@ -423,6 +424,7 @@ export function Photos({ id }) {
             <div className="card-body">
               <Action
                 danger
+                confirmText="Xóa ảnh này khỏi tin đăng?"
                 reload={list.reload}
                 run={() =>
                   api(`/api/v1/my-listings/${id}/photos/${photo}`, {
