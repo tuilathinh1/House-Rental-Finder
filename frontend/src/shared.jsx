@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { createSubmissionGate } from "./submission";
 import { api } from "./api";
-import { kinds, statuses, money } from "./format";
+import { kinds, statuses, money, listingSize } from "./format";
 export { kinds, statuses, money };
 
 export const go = (path) => {
@@ -131,7 +131,7 @@ export function Card({ item, privatePhoto = false, children }) {
         <p>{item.district}</p>
         <p className="price">{money(item.monthlyRent)} đ / tháng</p>
         <p>
-          {item.area} m² · {item.bedrooms} phòng ngủ
+          {listingSize(item.area, item.bedrooms)}
         </p>
         {item.status && item.status !== "AVAILABLE" && (
           <p>{statuses[item.status] || item.status}</p>

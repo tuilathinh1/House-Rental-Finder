@@ -15,3 +15,7 @@ export const statuses = {
   EXPIRED: "Hết hạn",
 };
 export const money = (n) => new Intl.NumberFormat("vi-VN").format(n || 0);
+
+//commit 12
+export const listingSize = (area, bedrooms) =>
+  `${area} m² · ${bedrooms > 0 ? `${bedrooms} phòng ngủ` : "không có phòng ngủ riêng"}`;

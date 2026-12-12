@@ -11,6 +11,7 @@ import {
   Action,
   Card,
 } from "../shared";
+import { listingSize } from "../format";
 
 export function Listings() {
   const [filters, setFilters] = useState({
@@ -655,7 +656,7 @@ export function Detail({ id, user }) {
             <p className="eyebrow">THÔNG TIN CHO THUÊ</p>
             <p className="price big">{money(listing.monthlyRent)} đ / tháng</p>
             <p>
-              {listing.area} m² · {listing.bedrooms} phòng ngủ
+              {listingSize(listing.area, listing.bedrooms)}
             </p>
             <hr />
             <h3>Liên hệ chủ nhà</h3>
