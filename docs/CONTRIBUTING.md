@@ -1,7 +1,13 @@
-# Hướng dẫn làm việc nhóm
+# Contributing
 
-Đọc [hướng dẫn Git và kiểm thử](huong-dan/03-GIT-VA-KIEM-THU.md) và [phân công hai người](huong-dan/02-CAU-TRUC-VA-PHAN-CONG.md). Tạo nhánh riêng, kiểm thử thay đổi, commit có ý nghĩa và tạo Pull Request để người còn lại xem trước khi gộp.
+Use a feature branch for each coherent change, test it and ask the other member
+to review the pull request. See [the team Git workflow](TEAM-GIT-WORKFLOW.md)
+and [suggested responsibilities](TEAM-RESPONSIBILITIES.md).
 
-Không đưa mật khẩu, `.env`, `backend/target`, `frontend/node_modules` hoặc dữ liệu cá nhân thật lên Git. Chạy `mvn test` trong `backend/` và `npm run build` trong `frontend/` trước khi chia sẻ thay đổi liên quan.
+Do not commit passwords, `.env`, build output, dependencies or real personal data.
+Run `mvn test` in `backend/` and `npm run build` in `frontend/` when relevant.
 
-Khi thay đổi entity hoặc quan hệ, cập nhật schema, [sơ đồ](So-do-va-thiet-ke.md), dữ liệu mẫu và các kiểm thử liên quan. Khi thay đổi API, cập nhật [API.md](API.md) và [openapi.yaml](openapi.yaml). Nếu thay đổi hành vi người dùng, cập nhật hướng dẫn, slide và kịch bản demo tương ứng.
+When changing entities, update the schema, [system design](SYSTEM-DESIGN.md), demo
+data and relevant tests. Update [API documentation](API-EN.md) and the incomplete
+[OpenAPI specification](openapi.yaml) when API behavior changes. Keep the report,
+slides and demo plan consistent with verified behavior.

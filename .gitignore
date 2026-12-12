@@ -12,7 +12,7 @@ node_modules/
 frontend/dist/
 *.log
 
-# Bản cũ còn lưu tại máy; repository dùng các file Word và slide mới trong docs/.
+# Superseded local documents and generated exports.
 /House-Rental-Finder.pptx
 /Phan-cong-va-kich-ban.docx
 /docs/House-Rental-Finder-Cap-nhat.pptx
@@ -22,3 +22,7 @@ frontend/dist/
 /docs/Huong-dan-kiem-tra-3-thanh-vien.pdf
 /docs/Phan-cong-kiem-thu-3-nguoi.pdf
 /database/ERD-quan-he-hien-tai.pdf
+
+# Local copy of the superseded presentation script may remain open in Word.
+/docs/huong-dan/06-KICH-BAN-THUYET-TRINH.docx
+~$*

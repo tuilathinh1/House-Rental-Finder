@@ -3,42 +3,42 @@ info:
   title: House Rental Finder API
   version: 1.0.0
   description: |
-    API đọc công khai và quản lý tin của chủ nhà. Tài khoản và lịch xem vẫn sử dụng
-    giao diện web. Các thao tác ghi cần phiên đăng nhập LANDLORD và CSRF token.
+    Partial legacy API specification. Some React endpoints are not yet documented.
+    Listing writes require a LANDLORD session and a CSRF token.
 servers:
   - url: http://localhost:8080
-    description: Máy phát triển cục bộ
+    description: Local development server
 paths:
   /api/v1/listings:
     get:
-      summary: Tìm tin cho thuê đang hiển thị
-      description: Không cần đăng nhập. Các điều kiện lọc được kết hợp với nhau.
+      summary: Search publicly visible listings
+      description: No login required. Filters are combined.
       operationId: searchListings
       parameters:
-        - {name: keyword, in: query, schema: {type: string, maxLength: 160}, description: Từ khóa tiêu đề}
-        - {name: district, in: query, schema: {type: string, maxLength: 120}, description: Khu vực}
-        - {name: minRent, in: query, schema: {type: number, minimum: 0}, description: Giá thuê tối thiểu mỗi tháng}
-        - {name: maxRent, in: query, schema: {type: number, minimum: 0}, description: Giá thuê tối đa mỗi tháng}
-        - {name: minBedrooms, in: query, schema: {type: integer, minimum: 0}, description: Số phòng ngủ tối thiểu}
-        - {name: minArea, in: query, schema: {type: integer, minimum: 0}, description: Diện tích tối thiểu tính bằng mét vuông}
-        - {name: amenityId, in: query, schema: {type: integer, format: int64, minimum: 1}, description: ID tiện nghi}
-        - {name: page, in: query, schema: {type: integer, minimum: 0, maximum: 100000, default: 0}, description: Chỉ số trang bắt đầu từ 0}
+        - {name: keyword, in: query, schema: {type: string, maxLength: 160}, description: Title keyword}
+        - {name: district, in: query, schema: {type: string, maxLength: 120}, description: Area}
+        - {name: minRent, in: query, schema: {type: number, minimum: 0}, description: Minimum monthly rent}
+        - {name: maxRent, in: query, schema: {type: number, minimum: 0}, description: Maximum monthly rent}
+        - {name: minBedrooms, in: query, schema: {type: integer, minimum: 0}, description: Minimum bedrooms}
+        - {name: minArea, in: query, schema: {type: integer, minimum: 0}, description: Minimum area in square meters}
+        - {name: amenityId, in: query, schema: {type: integer, format: int64, minimum: 1}, description: Amenity ID}
+        - {name: page, in: query, schema: {type: integer, minimum: 0, maximum: 100000, default: 0}, description: Zero-based page index}
         - {name: size, in: query, schema: {type: integer, enum: [10, 20, 50, 100], default: 10}}
         - {name: order, in: query, schema: {type: string, enum: [newest, priceAsc, priceDesc], default: newest}}
-        - {name: secondary, in: query, schema: {type: string, enum: [none, areaAsc, areaDesc, bedroomsAsc, bedroomsDesc], default: none}, description: Tiêu chí phụ khi tiêu chí chính bằng nhau}
+        - {name: secondary, in: query, schema: {type: string, enum: [none, areaAsc, areaDesc, bedroomsAsc, bedroomsDesc], default: none}, description: Secondary sort for ties}
       responses:
         '200':
-          description: Trang kết quả
+          description: Page of results
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ListingPage'}
         '400':
-          description: Tham số sai kiểu, ngoài phạm vi hoặc giá tối thiểu lớn hơn giá tối đa
+          description: Invalid filter or rent range
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ApiError'}
     post:
-      summary: Tạo tin bằng tài khoản chủ nhà
+      summary: Create a listing as a landlord
       security: [{sessionCookie: []}]
       parameters:
         - {$ref: '#/components/parameters/CsrfHeader'}
@@ -49,7 +49,7 @@ paths:
             schema: {$ref: '#/components/schemas/ListingInput'}
       responses:
         '201':
-          description: Tin được tạo; Location chứa đường dẫn chi tiết
+          description: Listing created; Location contains the detail URL
           headers:
             Location: {schema: {type: string}}
           content:
@@ -63,28 +63,28 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
   /api/v1/listings/{id}:
     get:
-      summary: Xem chi tiết tin đang hiển thị
+      summary: View a publicly visible listing
       operationId: getListing
       parameters:
         - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
       responses:
         '200':
-          description: Chi tiết tin cùng các tên tiện nghi
+          description: Listing details and amenity names
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ListingDetails'}
         '404':
-          description: Tin không tồn tại hoặc đã ẩn
+          description: Listing not found or not visible
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ApiError'}
         '400':
-          description: ID không đúng kiểu
+          description: Invalid ID type
           content:
             application/json:
               schema: {$ref: '#/components/schemas/ApiError'}
     put:
-      summary: Thay toàn bộ dữ liệu tin thuộc chủ nhà hiện tại
+      summary: Replace a listing owned by the current landlord
       security: [{sessionCookie: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
@@ -95,31 +95,31 @@ paths:
           application/json:
             schema: {$ref: '#/components/schemas/ListingInput'}
       responses:
-        '204': {description: Đã cập nhật}
+        '204': {description: Updated}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
-        '409': {description: Tin đã lưu trữ}
+        '409': {description: Listing archived}
     delete:
-      summary: Lưu trữ mềm tin thuộc chủ nhà hiện tại
+      summary: Soft archive a listing owned by the current landlord
       security: [{sessionCookie: []}]
       parameters:
         - {name: id, in: path, required: true, schema: {type: integer, format: int64}}
         - {$ref: '#/components/parameters/CsrfHeader'}
       responses:
-        '204': {description: Đã lưu trữ hoặc tin đã lưu trữ trước đó}
+        '204': {description: Archived or already archived}
         '400': {$ref: '#/components/responses/BadRequest'}
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
   /api/v1/amenities:
     get:
-      summary: Danh sách tiện nghi để dùng làm bộ lọc
+      summary: List amenities for filtering
       operationId: listAmenities
       responses:
         '200':
-          description: Danh sách tiện nghi xếp theo tên
+          description: Amenities sorted by name
           content:
             application/json:
               schema:
@@ -127,11 +127,11 @@ paths:
                 items: {$ref: '#/components/schemas/Amenity'}
   /api/v1/csrf:
     get:
-      summary: Lấy CSRF token gắn với phiên đăng nhập
+      summary: Get the session CSRF token
       security: [{sessionCookie: []}]
       responses:
         '200':
-          description: Tên header và token; không lưu cache
+          description: Header name and token; do not cache
           content:
             application/json:
               schema:
@@ -147,20 +147,20 @@ components:
       name: X-CSRF-TOKEN
       in: header
       required: true
-      description: Dùng tên header và token thực tế trả từ GET /api/v1/csrf trong cùng phiên.
+      description: Use the header name and token from GET /api/v1/csrf in the same session.
       schema: {type: string}
   responses:
     BadRequest:
-      description: JSON hoặc dữ liệu không hợp lệ
+      description: Invalid JSON or input
       content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
     Unauthorized:
-      description: Cần đăng nhập; thiếu CSRF token có thể trả 403 trước bước xác thực
+      description: Login required; missing CSRF may return 403 before authentication
       content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
     Forbidden:
-      description: Không đủ quyền hoặc CSRF token không hợp lệ
+      description: Forbidden or invalid CSRF token
       content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
     NotFound:
-      description: Tin không tồn tại
+      description: Listing not found
       content: {application/json: {schema: {$ref: '#/components/schemas/ApiError'}}}
   schemas:
     ListingInput:
@@ -202,11 +202,11 @@ components:
         title: {type: string}
         district: {type: string}
         address: {type: string}
-        monthlyRent: {type: number, description: Giá thuê mỗi tháng theo đồng Việt Nam}
+        monthlyRent: {type: number, description: Monthly rent in Vietnamese dong}
         bedrooms: {type: integer}
-        area: {type: integer, description: Diện tích theo mét vuông}
+        area: {type: integer, description: Area in square meters}
         description: {type: string}
-        createdAt: {type: string, example: '2026-12-09T14:30:00', description: Giờ địa phương không kèm múi giờ}
+        createdAt: {type: string, example: '2026-12-09T14:30:00', description: Local time without a timezone}
     ListingPage:
       type: object
       required: [content, pageNumber, pageSize, totalElements, totalPages, first, last]

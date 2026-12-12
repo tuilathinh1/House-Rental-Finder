@@ -101,7 +101,7 @@ npm ci
 npm run build
 ```
 
-See [API overview](docs/API-EN.md), [system design](docs/So-do-va-thiet-ke.md),
+See [API overview](docs/API-EN.md), [system design](docs/SYSTEM-DESIGN.md),
 [MySQL schema](database/schema.sql), [deployment notes](docs/DEPLOYMENT.md) and
 [Railway deployment preparation](docs/RAILWAY-DEPLOYMENT.md).
 
@@ -122,4 +122,4 @@ Do not commit `.env`, real credentials, personal data or generated build directo
 
 The report is a draft: complete the deployment evidence, public URL, role accounts,
 individual contributions and reflections, and verify the rubric before submission.
-Earlier Vietnamese documents are retained for reference.
+See [team responsibilities](docs/TEAM-RESPONSIBILITIES.md), [Git workflow](docs/TEAM-GIT-WORKFLOW.md) and the [presentation plan](docs/PRESENTATION-PLAN.md).
