@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api, login } from "../api";
-import { kinds, statuses, money, go, useLoad, Alert, Action, Card } from "../shared";
+import { kinds, statuses, money, go, useLoad, useSingleSubmission, Alert, Action, Card } from "../shared";
 
 export function Admin() {
   const [page, setPage] = useState(0);
@@ -16,8 +16,10 @@ export function Admin() {
       role: "TENANT",
     }),
     [error, setError] = useState("");
+  const createSubmit = useSingleSubmission();
   async function create(e) {
     e.preventDefault();
+    await createSubmit.run(async () => {
     try {
       await api("/api/v1/admin/accounts", { method: "POST", body: newUser });
       setNewUser({ name: "", email: "", password: "", role: "TENANT" });
@@ -26,6 +28,7 @@ export function Admin() {
     } catch (x) {
       setError(x.message);
     }
+    });
   }
   return (
     <section>
@@ -157,7 +160,7 @@ export function Admin() {
               <option value="ADMIN">Admin</option>
             </select>
           </label>
-          <button>Tạo tài khoản</button>
+          <button disabled={createSubmit.busy}>{createSubmit.busy ? "Đang tạo…" : "Tạo tài khoản"}</button>
         </form>
       </details>
       <AccountFilters
