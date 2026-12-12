@@ -49,7 +49,9 @@ manual testing belongs to `owner@test.com`.
 
 - JDK 17 or later and Maven 3.6.3 or later.
 - Node.js 24 and npm.
-- MySQL 8 and an account with permission to create or update tables.
+- MySQL 8 and an account with permission to create or update tables. XAMPP's
+  MariaDB also works locally with one extra setting; see
+  [Using XAMPP (MariaDB)](#using-xampp-mariadb).
 - Internet access for first-time dependency installation and address services.
 
 ## Run locally with MySQL on Windows
@@ -82,6 +84,31 @@ npm run dev
 
 Open the Vite address, normally `http://localhost:5173`. Keep both terminals open.
 Stop each process with Ctrl+C. Localhost is not a public submission URL.
+
+### Using XAMPP (MariaDB)
+
+XAMPP includes MariaDB rather than MySQL 8. The application targets MySQL 8, but it
+runs locally on XAMPP's MariaDB 10.11 with one extra setting.
+
+1. Open the XAMPP Control Panel and start **MySQL**. The default `root` account
+   has no password.
+2. Create the database with the SQL statement above, using MySQL Workbench or
+   phpMyAdmin.
+3. In the PowerShell window that will run the backend, set the Hibernate dialect
+   before starting the script:
+
+```powershell
+$env:SPRING_JPA_DATABASE_PLATFORM = "org.hibernate.dialect.MariaDBDialect"
+powershell -ExecutionPolicy Bypass -File .\scripts\chay-backend-mysql.ps1 -Demo
+```
+
+Press Enter at both prompts to use `root` with an empty password.
+
+Without this setting, Hibernate assumes MySQL 8 and locks rows with
+`SELECT ... FOR UPDATE OF ...`. MariaDB rejects the `OF` clause (error 1064), so
+actions that lock a listing, such as saving a favorite, managing photos or editing
+a listing, fail with HTTP 500. The variable applies only to the current window;
+set it again whenever you open a new one.
 
 ## Environment variables and deployment
 
