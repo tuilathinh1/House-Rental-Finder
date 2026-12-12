@@ -49,7 +49,9 @@ manual testing belongs to `owner@test.com`.
 
 - JDK 17 or later and Maven 3.6.3 or later.
 - Node.js 24 and npm.
-- MySQL 8 and an account with permission to create or update tables.
+- MySQL 8 and an account with permission to create or update tables. XAMPP's
+  MariaDB also works locally with one extra setting; see
+  [Using XAMPP (MariaDB)](#using-xampp-mariadb).
 - Internet access for first-time dependency installation and address services.
 
 ## Run locally with MySQL on Windows
@@ -82,6 +84,31 @@ npm run dev
 
 Open the Vite address, normally `http://localhost:5173`. Keep both terminals open.
 Stop each process with Ctrl+C. Localhost is not a public submission URL.
+
+### Using XAMPP (MariaDB)
+
+XAMPP includes MariaDB rather than MySQL 8. The application targets MySQL 8, but it
+runs locally on XAMPP's MariaDB 10.11 with one extra setting.
+
+1. Open the XAMPP Control Panel and start **MySQL**. The default `root` account
+   has no password.
+2. Create the database with the SQL statement above, using MySQL Workbench or
+   phpMyAdmin.
+3. In the PowerShell window that will run the backend, set the Hibernate dialect
+   before starting the script:
+
+```powershell
+$env:SPRING_JPA_DATABASE_PLATFORM = "org.hibernate.dialect.MariaDBDialect"
+powershell -ExecutionPolicy Bypass -File .\scripts\chay-backend-mysql.ps1 -Demo
+```
+
+Press Enter at both prompts to use `root` with an empty password.
+
+Without this setting, Hibernate assumes MySQL 8 and locks rows with
+`SELECT ... FOR UPDATE OF ...`. MariaDB rejects the `OF` clause (error 1064), so
+actions that lock a listing, such as saving a favorite, managing photos or editing
+a listing, fail with HTTP 500. The variable applies only to the current window;
+set it again whenever you open a new one.
 
 ## Environment variables and deployment
 
@@ -132,13 +159,32 @@ mvn spring-boot:run "-Dspring-boot.run.profiles=h2,demo"
 Run the React frontend in another terminal as above. H2 data is lost when the backend
 stops. Address dropdowns and street suggestions require external services.
 
+## Troubleshooting on Windows
+
+- **Use PowerShell, not Command Prompt.** Commands in this README use PowerShell
+  syntax such as `$HOME` and `$env:`. In Command Prompt, `cd $HOME\Desktop` fails
+  with "The system cannot find the path specified." A PowerShell prompt starts with
+  `PS`; type `powershell` to switch, or set Windows PowerShell as the default
+  profile in Windows Terminal settings.
+- **The first backend start is slow.** Maven downloads dependencies before the
+  application starts. Wait for a line containing `Started HouseRentalApplication`
+  before opening the frontend.
+- **Use a third window for other commands.** The backend and the Vite dev server
+  each keep their window busy. Run `git`, `npm test` and `npm run build` in another
+  PowerShell window.
+- **HTTP 500 when saving favorites or managing listings with XAMPP.** The backend
+  is running against MariaDB without the dialect setting. See
+  [Using XAMPP (MariaDB)](#using-xampp-mariadb).
+
 ## Verification
 
 Observed on 12 December 2026 for the checked revision and environments:
 
 - The backend Maven test suite passed 108 tests using H2; this is not equivalent
   to a full MySQL or production test.
-- The React frontend utility suite passed 4 tests. These do not replace automated
+- The React frontend utility suite passed 18 tests covering duplicate-submit
+  guarding, the API client (CSRF, error and response handling) and display
+  formatting, and `npm run build` succeeded. These do not replace automated
   end-to-end browser tests.
 - On Railway, registration and login, listing creation, photo upload, administrator
   approval, public search, viewing requests and landlord confirmation were
@@ -231,6 +277,10 @@ Main endpoint groups include `/api/v1/listing-cards` for public search,
 - [Home on mobile](docs/screenshots/home-mobile.png)
 - [Home on tablet](docs/screenshots/home-tablet.png)
 - [Listing search results](docs/screenshots/listing-results.png)
+
+- [Administrator dashboard on mobile](docs/screenshots/admin-dashboard-mobile.png)
+- [Landlord listings](docs/screenshots/landlord-listings.png)
+- [Saved listing confirmation on mobile](docs/screenshots/listing-saved-mobile.png)
 
 ## Current limitations
 
