@@ -109,9 +109,8 @@ See [API overview](docs/API-EN.md), [system design](docs/SYSTEM-DESIGN.md),
 ## Current limitations
 
 MySQL and Docker still require end-to-end verification in the team's environment.
-A public application URL has not been verified. Some API operations and the schema
-need further comparison with the assignment; the older OpenAPI file does not cover
-every React endpoint. Old listings require owners to select a province and ward again.
+A public application URL has not been verified. API behavior and the schema need further verification against the assignment and
+the target MySQL environment. Old listings require owners to select a province and ward again.
 Do not commit `.env`, real credentials, personal data or generated build directories.
 
 ## Submission documents
@@ -119,6 +118,7 @@ Do not commit `.env`, real credentials, personal data or generated build directo
 - [English technical report (editable Word)](docs/House-Rental-Finder-Technical-Report-EN.docx)
 - [English technical report (draft PDF)](docs/House-Rental-Finder-Technical-Report-DRAFT.pdf)
 - [English API overview](docs/API-EN.md)
+- [Final testing and submission guide](docs/FINAL-TEST-GUIDE.md)
 - [Railway deployment preparation](docs/RAILWAY-DEPLOYMENT.md)
 
 The report is a draft: complete the deployment evidence, public URL, role accounts,

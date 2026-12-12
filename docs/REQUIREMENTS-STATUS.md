@@ -25,7 +25,8 @@ review the original assignment before submission.
 - Validate realistic sample data and edge cases on the public database. The optional
   local demo seeder is disabled in the proposed public deployment.
 - Test responsive layouts at desktop, tablet and mobile sizes and record screenshots.
-- Complete and validate the OpenAPI specification against the implemented endpoints.
+- OpenAPI syntax and controller route coverage have been checked. Verify request,
+  response and security behavior on MySQL and the deployed revision.
 - Add deployment evidence, screenshots, actual contributions, AI-use details and
   individual reflections to the report; recheck page count and export a final PDF.
 - Record real team contributions. The assignment requires 50 or more meaningful
