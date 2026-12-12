@@ -278,6 +278,10 @@ Main endpoint groups include `/api/v1/listing-cards` for public search,
 - [Home on tablet](docs/screenshots/home-tablet.png)
 - [Listing search results](docs/screenshots/listing-results.png)
 
+- [Administrator dashboard on mobile](docs/screenshots/admin-dashboard-mobile.png)
+- [Landlord listings](docs/screenshots/landlord-listings.png)
+- [Saved listing confirmation on mobile](docs/screenshots/listing-saved-mobile.png)
+
 ## Current limitations
 
 - The public deployment has been checked for selected workflows, but complete
