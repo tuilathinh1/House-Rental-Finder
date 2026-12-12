@@ -37,6 +37,8 @@ class DemoDataBootstrapTest {
     @Test
     void seedIsRepeatableWithoutDuplicatingData() throws Exception {
         assertEquals(100, listings.count());
+        assertEquals(100, jdbc.queryForObject("select count(distinct title) from listings", Integer.class));
+        assertEquals(0, jdbc.queryForObject("select count(*) from listings where lower(title) like '%mẫu%' or lower(address) like '%minh họa%' or lower(description) like '%minh họa%'", Integer.class));
         assertEquals(100, photos.count());
         assertEquals(3, jdbc.queryForObject("select count(distinct octet_length(data)) from listing_photos", Integer.class));
         var preview = photos.findFirstPhotos(java.util.List.of(listings.findAll().get(0).getId()));

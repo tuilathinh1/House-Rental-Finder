@@ -1,6 +1,29 @@
 # API tìm tin nhà
 
-API JSON công khai có `GET /api/v1/listings` tìm tin, `GET /api/v1/listings/{id}` xem chi tiết và `GET /api/v1/amenities` lấy danh sách tiện nghi. Chủ nhà đã đăng nhập có thể tạo, sửa và lưu trữ tin qua API. Tài khoản và lịch xem vẫn thao tác qua giao diện web. Tệp [openapi.yaml](openapi.yaml) mô tả hợp đồng để nhập vào công cụ đọc OpenAPI.
+## API cho React
+
+React dùng cùng phiên đăng nhập với Spring Security. Lấy `GET /api/v1/csrf` trước mỗi thao tác ghi, gửi token trong header mà API trả về; token thay đổi sau đăng nhập và đăng xuất. `POST /login` nhận form `username` và `password`, với header `X-Requested-With: XMLHttpRequest` để nhận HTTP 204 hoặc 401 thay vì chuyển trang. `POST /logout` dùng cùng header và CSRF. `GET /api/v1/session` trả thông tin tài khoản hiện tại, không bao gồm mật khẩu.
+
+| Phương thức và đường dẫn | Chức năng |
+|---|---|
+| `POST /api/v1/register` | Đăng ký người thuê hoặc chủ nhà. |
+| `GET /api/v1/listing-cards` | Tìm tin hiển thị, lọc và phân trang; có ID ảnh đại diện. |
+| `GET /api/v1/listings/{id}/photos` | Lấy ID ảnh của tin công khai. |
+| `PUT /api/v1/profile`, `PUT /api/v1/profile/password` | Cập nhật hồ sơ hoặc đổi mật khẩu. |
+| `GET /api/v1/my-listings`, `GET /api/v1/my-listings/{id}` | Chủ nhà xem tin và dữ liệu sửa tin của mình. |
+| `GET/POST /api/v1/my-listings/{id}/photos`, `DELETE /api/v1/my-listings/{id}/photos/{photo}` | Chủ nhà quản lý ảnh của mình. |
+| `GET /api/v1/favorites`, `POST/DELETE /api/v1/favorites/{id}` | Người thuê quản lý tin yêu thích. |
+| `GET /api/v1/viewings/mine` hoặc `/received`, `POST /api/v1/viewings` | Xem hoặc tạo lịch theo vai trò; có phân trang. |
+| `PUT /api/v1/viewings/{id}/edit`, `POST /api/v1/viewings/{id}/cancel` hoặc `/respond` | Sửa, hủy hoặc phản hồi lịch theo quyền. |
+| `GET/POST /api/v1/listings/{id}/reviews`, `PUT/DELETE /api/v1/listings/{id}/reviews/{reviewId}` | Xem và quản lý đánh giá; backend kiểm tra tác giả và điều kiện. |
+| `GET /api/v1/notifications`, `POST /api/v1/notifications/{id}/read` hoặc `/unread` | Thông báo của tài khoản hiện tại. |
+| `GET /api/v1/admin/listings`, `POST /api/v1/admin/listings/{id}/approve` hoặc `/reject` | Admin xem và xử lý tin chờ duyệt. |
+| `GET/POST /api/v1/admin/accounts`, `PUT /api/v1/admin/accounts/{id}` | Admin xem, tạo tài khoản và cập nhật vai trò hoặc trạng thái. |
+| `GET /api/v1/admin/dashboard`, `GET /api/v1/admin/audit` | Admin xem số liệu và nhật ký. |
+
+Các endpoint cần đăng nhập và quyền tương ứng; tên người dùng được lấy từ session, không nhận từ tham số client. Ảnh tin chưa công khai chỉ được xem qua `/private-photos/{id}` bởi chủ tin hoặc admin. Các endpoint mới cần được cập nhật vào OpenAPI và tiếp tục kiểm thử các trường hợp biên.
+
+API JSON công khai có `GET /api/v1/listings` tìm tin, `GET /api/v1/listings/{id}` xem chi tiết và `GET /api/v1/amenities` lấy danh sách tiện nghi. Chủ nhà đã đăng nhập có thể tạo, sửa và lưu trữ tin qua API. Frontend React dùng thêm các endpoint trong mục “API cho React” bên dưới. Tệp [openapi.yaml](openapi.yaml) hiện mô tả API ban đầu và cần được mở rộng theo các endpoint mới trước khi nộp.
 
 Sau khi khởi động ứng dụng, thử từ PowerShell:
 
@@ -10,7 +33,7 @@ Invoke-RestMethod 'http://localhost:8080/api/v1/listings?minRent=2000000&maxRent
 
 Các điều kiện có thể kết hợp: `keyword`, `district`, `minRent`, `maxRent`, `minBedrooms`, `minArea` và `amenityId`. Giá tính bằng đồng Việt Nam mỗi tháng, diện tích tính bằng m². Lấy `id` và `name` của tiện nghi từ `GET /api/v1/amenities`, sau đó dùng ID làm `amenityId` trong tìm kiếm.
 
-Chi tiết `GET /api/v1/listings/{id}` trả thông tin tin cùng danh sách tên tiện nghi. Tin không tồn tại hoặc đã lưu trữ trả HTTP 404 với cấu trúc lỗi JSON; endpoint không trả thông tin tài khoản chủ nhà. Cả ba endpoint đọc đều không yêu cầu đăng nhập.
+Chi tiết `GET /api/v1/listings/{id}` trả thông tin tin, danh sách tiện nghi, tên và số điện thoại liên hệ của chủ nhà nếu có. Tin không tồn tại hoặc không hiển thị trả HTTP 404. Cả ba endpoint đọc đều không yêu cầu đăng nhập.
 
 `page` bắt đầu từ 0 và tối đa 100000. `size` nhận 10, 20, 50 hoặc 100. `order` nhận `newest` (mặc định), `priceAsc`, `priceDesc`. Khi giá trị của tiêu chí chính bằng nhau, `secondary` có thể là `none` (mặc định), `areaAsc`, `areaDesc`, `bedroomsAsc` hoặc `bedroomsDesc`; ví dụ `order=priceAsc&secondary=areaDesc` ưu tiên giá thấp trước và diện tích lớn hơn khi cùng giá. Từ khóa tối đa 160 ký tự và khu vực tối đa 120 ký tự; khoảng trắng đầu và cuối được bỏ khi tìm. Thứ tự có thêm ID để phân trang ổn định khi các giá trị bằng nhau. Chỉ các tin đang hiển thị được trả về.
 

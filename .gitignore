@@ -8,6 +8,7 @@
 .env.*
 !.env.example
 node_modules/
+frontend/dist/
 *.log
 
 # Bản cũ còn lưu tại máy; repository dùng các file Word và slide mới trong docs/.

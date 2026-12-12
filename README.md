@@ -1,6 +1,8 @@
 # House Rental Finder
 
-Ứng dụng Spring Boot dùng Thymeleaf cho giao diện. Mở thư mục chứa `pom.xml` bằng IntelliJ IDEA hoặc VS Code và chọn JDK 17 trở lên. Project dùng Maven 3.6.3 trở lên; Node.js 24 dùng cho kiểm thử JavaScript. Xem [yêu cầu hệ thống Spring Boot 4.1](https://docs.spring.io/spring-boot/4.1/system-requirements.html).
+**Công nghệ chính:** React + Vite cho frontend, Spring Boot cho backend và MySQL cho database. Giao diện Thymeleaf cũ vẫn còn trong project để đối chiếu. Xem [định hướng và phân công](docs/00-DINH-HUONG-REACT-SPRING-MYSQL.docx); nhóm cần cập nhật minh chứng và kết quả thực tế trước khi nộp.
+
+Mở thư mục chứa `pom.xml` bằng IntelliJ IDEA hoặc VS Code và chọn JDK 17 trở lên. Project dùng Maven 3.6.3 trở lên, Node.js 24 và MySQL 8. Frontend React nằm trong `frontend/`, mã Java ở `src/main/java/`. Xem [yêu cầu hệ thống Spring Boot 4.1](https://docs.spring.io/spring-boot/4.1/system-requirements.html).
 
 ## Không biết mở thư mục nào?
 
@@ -9,6 +11,7 @@ Mở [00-BAT-DAU-O-DAY.docx](00-BAT-DAU-O-DAY.docx) để xem sơ đồ thư m�
 | Bạn muốn tìm | Mở thư mục |
 | --- | --- |
 | Phần xử lý bằng Java | [src/main/java/com/university/houserental/](src/main/java/com/university/houserental/) |
+| Giao diện React | [frontend/src/](frontend/src/) |
 | Giao diện các trang | [src/main/resources/templates/](src/main/resources/templates/) |
 | CSS, JavaScript và hình ảnh | [src/main/resources/static/](src/main/resources/static/) |
 | Các bài kiểm thử | [src/test/](src/test/) |
@@ -29,7 +32,48 @@ Mở [00-BAT-DAU-O-DAY.docx](00-BAT-DAU-O-DAY.docx) để xem sơ đồ thư m�
 - **Lab 8 – API, bảo mật và phân trang:** Xem `controller/api/ListingApiController.java`, `config/SecurityConfig.java` và `docs/API.md`. Project dùng phiên đăng nhập và CSRF; khi trình bày cần giải thích cấu hình thực tế, không mặc định giống hệt bài lab.
 - **Lab 9 – Kiểm thử:** Xem `src/test/java/.../controller/ListingApiControllerTest.java`, `HouseRentalIntegrationTest.java` và `ViewingConcurrencyTest.java`. Các bài kiểm tra controller, tích hợp cơ sở dữ liệu và xử lý lịch đồng thời.
 
-## Chạy thử
+## Chạy React với MySQL
+
+1. Bật MySQL 8. Trong MySQL Workbench, chạy câu lệnh sau để tạo database trống nếu chưa có:
+
+   ```sql
+   CREATE DATABASE IF NOT EXISTS house_rental_finder CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+   ```
+
+2. Mở PowerShell trong thư mục có `pom.xml`. Nhập tên tài khoản MySQL và mật khẩu của chính bạn; mật khẩu được nhập ẩn và chỉ đặt trong cửa sổ hiện tại:
+
+   ```powershell
+   $env:DB_USERNAME = "root"
+   $mysqlSecret = Read-Host "Mat khau MySQL" -AsSecureString
+   $env:DB_PASSWORD = [System.Net.NetworkCredential]::new('', $mysqlSecret).Password
+   mvn spring-boot:run "-Dspring-boot.run.profiles=demo"
+   ```
+
+   Đổi `root` nếu bạn dùng tài khoản MySQL khác. Profile `demo` tạo dữ liệu khi database mới; dữ liệu sẽ được lưu trong MySQL. Nếu dùng database cũ, sao lưu và kiểm tra hướng dẫn migration ở `database/update-listing-moderation.sql` trước. Không chạy lại migration trên database đã cập nhật.
+
+3. Mở **PowerShell thứ hai**, vào thư mục `frontend`, cài thư viện và chạy React:
+
+   ```powershell
+   cd frontend
+   npm ci
+   npm run dev
+   ```
+
+4. Mở địa chỉ Vite in ra, thường là [http://localhost:5173](http://localhost:5173). Giữ cả hai cửa sổ mở. Dùng `Ctrl+C` ở từng cửa sổ để dừng. Cùng một địa chỉ `localhost` nên được dùng xuyên suốt để cookie đăng nhập hoạt động.
+
+Các tài khoản demo là `demo-owner@example.com`, `demo-tenant@example.com` và `demo-admin@example.com`; mật khẩu mặc định `demo1234` chỉ dùng trong môi trường demo riêng. Nếu đã đặt `DEMO_PASSWORD`, giá trị đó thay thế mật khẩu mặc định. Với MySQL đã có các tài khoản demo, đổi biến môi trường không thay đổi mật khẩu đã lưu.
+
+### Tình trạng chuyển đổi
+
+React hiện có đăng ký hai bước, đăng nhập, tìm kiếm, xem tin/ảnh, đăng và quản lý tin, yêu thích, lịch xem, đánh giá, thông báo, hồ sơ, xuất CSV và duyệt tin/quản lý tài khoản. Các màn hình lịch, tin của tôi, tài khoản và đánh giá có lọc và phân trang. Thống kê và nhật ký quản trị mới ở mức cơ bản. Giao diện cũ vẫn ở `http://localhost:8080` để đối chiếu. Cần tiếp tục kiểm thử đầy đủ trên MySQL và đối chiếu các chức năng cần nộp.
+
+### Chạy thử không cần MySQL
+
+Chỉ để thử và kiểm thử, có thể chạy backend với `mvn spring-boot:run "-Dspring-boot.run.profiles=h2,demo"` rồi chạy React như bước 3. H2 ở bộ nhớ sẽ mất dữ liệu khi dừng. `mvn test` chạy bộ kiểm thử H2 riêng; `npm run build` trong `frontend` kiểm tra bản build React.
+
+Docker Compose có cấu hình frontend tại cổng 8088 cùng backend và MySQL; cần tạo `.env` từ `.env.example` trước. Cấu hình Docker cần được kiểm tra trên máy có Docker trước khi triển khai.
+
+## Tham khảo phiên bản Thymeleaf trước đây
 
 Trong PowerShell, từ thư mục `House-Rental-Finder`, chạy:
 
@@ -41,7 +85,7 @@ mvn spring-boot:run
 
 Đăng ký có hai bước: thông tin cá nhân, sau đó mật khẩu và xác nhận mật khẩu. Nếu tắt JavaScript, tất cả trường vẫn hiện trên cùng biểu mẫu; máy chủ luôn kiểm tra. Chưa có email xác minh. Các biểu mẫu đăng ký, tạo và sửa lịch xem, tạo và sửa đánh giá hiển thị trạng thái đang gửi và chặn gửi lặp trong cùng trang khi JavaScript được bật. Đây là hỗ trợ giao diện, không bảo đảm chống gửi trùng từ nhiều tab hoặc nhiều thiết bị.
 
-Mở [trang chủ](http://localhost:8080/) để xem giao diện ban đầu. Nhấn Ctrl+C ở cửa sổ chạy Maven để dừng. Cấu hình mặc định dùng H2 trong bộ nhớ. Dữ liệu sẽ mất khi tắt ứng dụng.
+Mở [trang chủ cũ](http://localhost:8080/) để xem giao diện Thymeleaf. Cấu hình mặc định hiện dùng MySQL; chỉ dùng H2 khi bật profile `h2`.
 
 Kiểm tra công cụ bằng `java -version`, `mvn -version` và `node -v`. Lệnh `mvn -version` cho biết JDK Maven thực sự dùng, có thể khác JDK đã chọn trong IDE. Nếu chưa cài Node.js, vẫn có thể chạy ứng dụng và bộ kiểm thử Java bằng Maven; cần Node.js để chạy kiểm thử JavaScript.
 

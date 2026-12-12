@@ -109,6 +109,19 @@ public class SecurityConfig {
                 .dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
                 .requestMatchers("/register", "/login").permitAll()
                 .requestMatchers("/admin", "/admin/**").hasRole("ADMIN")
+                .requestMatchers(HttpMethod.GET, "/api/v1/csrf").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/register").permitAll()
+                .requestMatchers("/api/v1/admin/**").hasRole("ADMIN")
+                .requestMatchers("/api/v1/favorites/**", "/api/v1/favorites").hasRole("TENANT")
+                .requestMatchers(HttpMethod.POST, "/api/v1/viewings").hasRole("TENANT")
+                .requestMatchers("/api/v1/viewings/mine", "/api/v1/viewings/*/cancel", "/api/v1/viewings/*/edit").hasRole("TENANT")
+                .requestMatchers("/api/v1/viewings/received", "/api/v1/viewings/*/respond").hasRole("LANDLORD")
+                .requestMatchers("/api/v1/my-listings/**", "/api/v1/my-listings").hasRole("LANDLORD")
+                .requestMatchers(HttpMethod.GET, "/api/v1/listings/*/reviews").permitAll()
+                .requestMatchers(HttpMethod.GET, "/api/v1/listings/*/photos", "/api/v1/listing-cards").permitAll()
+                .requestMatchers(HttpMethod.POST, "/api/v1/listings/*/reviews", "/api/v1/listings/*/reviews/**").hasRole("TENANT")
+                .requestMatchers(HttpMethod.PUT, "/api/v1/listings/*/reviews/**").hasRole("TENANT")
+                .requestMatchers(HttpMethod.DELETE, "/api/v1/listings/*/reviews/**").hasRole("TENANT")
                 .requestMatchers("/favorites", "/favorites/**").hasRole("TENANT")
                 .requestMatchers(HttpMethod.POST, "/listings/*/reviews").hasRole("TENANT")
                 .requestMatchers(HttpMethod.POST, "/listings/*/reviews/**").hasRole("TENANT")
@@ -140,13 +153,18 @@ public class SecurityConfig {
             .formLogin(login -> login.loginPage("/login")
                     .successHandler((request, response, authentication) -> {
                         LoginAudit.record(authentication.getName(), true);
-                        loginSuccess.onAuthenticationSuccess(request, response, authentication);
+                        if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) response.setStatus(204);
+                        else loginSuccess.onAuthenticationSuccess(request, response, authentication);
                     })
                     .failureHandler((request, response, exception) -> {
                         LoginAudit.record(request.getParameter("username"), false);
-                        loginFailure.onAuthenticationFailure(request, response, exception);
+                        if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) response.setStatus(401);
+                        else loginFailure.onAuthenticationFailure(request, response, exception);
                     }).permitAll())
-            .logout(logout -> logout.logoutSuccessUrl("/"))
+            .logout(logout -> logout.logoutSuccessHandler((request, response, authentication) -> {
+                if ("XMLHttpRequest".equals(request.getHeader("X-Requested-With"))) response.setStatus(204);
+                else response.sendRedirect(request.getContextPath() + "/");
+            }))
             .headers(headers -> headers.contentSecurityPolicy(csp -> csp.policyDirectives(
                       "default-src 'self'; connect-src 'self' https://photon.komoot.io https://provinces.open-api.vn; img-src 'self' blob:; base-uri 'self'; form-action 'self'; object-src 'none'; frame-ancestors 'none'")))
             .addFilterBefore(limitLogin, UsernamePasswordAuthenticationFilter.class)

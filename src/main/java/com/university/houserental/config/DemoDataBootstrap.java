@@ -88,20 +88,24 @@ public class DemoDataBootstrap implements ApplicationRunner {
             }
         }
         String hash = passwords.encode(demoPassword);
-        accounts.save(new Account("Quản trị viên mẫu", "demo-admin@example.com", hash, "ADMIN"));
+        accounts.save(new Account("Quản trị viên", "demo-admin@example.com", hash, "ADMIN"));
         List<Account> owners = new ArrayList<>();
-        Account demoOwner = new Account("Chủ nhà mẫu", OWNER_EMAIL, hash, "LANDLORD");
-        demoOwner.updateProfile("Chủ nhà mẫu", "0900000000");
+        Account demoOwner = new Account("Nguyễn Minh Anh", OWNER_EMAIL, hash, "LANDLORD");
+        demoOwner.updateProfile("Nguyễn Minh Anh", "0900000000");
         owners.add(accounts.save(demoOwner));
+        List<String> ownerNames = List.of("Trần Hoàng Nam", "Lê Thùy Dương", "Phạm Gia Huy", "Võ Ngọc Mai",
+                "Đặng Quốc Bảo", "Bùi Thanh Hà", "Đỗ Minh Quân", "Hồ Thu Trang", "Phan Anh Khoa",
+                "Nguyễn Thảo Vy", "Trần Tuấn Kiệt", "Lê Bảo Ngọc", "Phạm Đức Anh", "Võ Khánh Linh",
+                "Đặng Hoài An", "Bùi Nhật Minh", "Đỗ Phương Thảo", "Hồ Quang Huy", "Phan Mai Chi");
         for (int i = 1; i <= 19; i++) {
-            owners.add(accounts.save(new Account("Chủ nhà mẫu " + i, "demo-owner-" + i + "@example.com", hash, "LANDLORD")));
+            owners.add(accounts.save(new Account(ownerNames.get(i - 1), "demo-owner-" + i + "@example.com", hash, "LANDLORD")));
         }
-        Account demoTenant = accounts.save(new Account("Người thuê mẫu", TENANT_EMAIL, hash, "TENANT"));
+        Account demoTenant = accounts.save(new Account("Trần Minh Châu", TENANT_EMAIL, hash, "TENANT"));
         List<String> lastNames = List.of("Nguyễn", "Trần", "Lê", "Phạm", "Võ", "Đặng", "Bùi", "Đỗ", "Hồ", "Phan");
         List<String> givenNames = List.of("An", "Bình", "Chi", "Duy", "Giang", "Hà", "Khánh", "Linh", "Minh", "Trang");
         List<Account> tenants = new ArrayList<>();
         for (int i = 0; i < 100; i++) {
-            String name = lastNames.get(i / 10) + " " + givenNames.get(i % 10) + " (mẫu)";
+            String name = lastNames.get(i / 10) + " " + givenNames.get(i % 10);
             tenants.add(accounts.save(new Account(name, "demo-tenant-" + (i + 1) + "@example.com", hash, "TENANT")));
         }
         List<String> districts = List.of("Phường Thủ Đức", "Phường Bình Thạnh", "Phường Tân Thuận", "Phường Tân Bình", "Phường Gò Vấp");
@@ -109,6 +113,9 @@ public class DemoDataBootstrap implements ApplicationRunner {
         List<byte[]> demoPhotos = List.of(loadDemoPhoto(1), loadDemoPhoto(2), loadDemoPhoto(3));
         List<String> types = List.of("Phòng trọ", "Căn hộ mini", "Studio", "Nhà nhỏ");
         List<String> contexts = List.of("gần trường học", "gần công viên", "khu dân cư yên tĩnh", "gần chợ", "gần tuyến xe buýt");
+        List<String> requests = List.of("Chào bạn, tôi muốn hẹn xem nhà vào thời gian này.",
+                "Mình có thể đến xem nhà vào giờ đã chọn không?", "Tôi muốn xem phòng và trao đổi thêm về hợp đồng.",
+                "Cho mình xin lịch xem nhà nhé, cảm ơn bạn.", "Tôi quan tâm đến căn nhà và muốn hẹn xem trực tiếp.");
         List<String> descriptions = List.of("Phòng có cửa sổ, giờ giấc linh hoạt và khu vực để xe.",
                 "Căn hộ có khu bếp riêng, phù hợp người đi làm và nhóm nhỏ.",
                 "Không gian sáng, có khu giặt chung và thuận tiện đi lại.",
@@ -129,9 +136,9 @@ public class DemoDataBootstrap implements ApplicationRunner {
             int bedrooms = 1 + i % 3;
             int area = 20 + (i % 15) * 3;
             Listing listing = listings.save(new Listing(owners.get(i % owners.size()),
-                    type + " " + contexts.get((i / 4) % contexts.size()), district,
-                    "Đường " + streets.get(i % streets.size()) + ", " + district + ", Thành phố Hồ Chí Minh (địa chỉ minh họa)", BigDecimal.valueOf(price),
-                    bedrooms, area, descriptions.get(i % descriptions.size()) + " Dữ liệu minh họa.",
+                    type + " " + contexts.get(i / 20) + " - đường " + streets.get(i % streets.size()), district,
+                    "Đường " + streets.get(i % streets.size()) + ", " + district + ", Thành phố Hồ Chí Minh", BigDecimal.valueOf(price),
+                    bedrooms, area, descriptions.get(i % descriptions.size()),
                     now.minusDays(70)));
             listing.setCategory(List.of("ROOM", "APARTMENT", "APARTMENT", "HOUSE").get(i % 4));
             photos.save(new ListingPhoto(listing, "image/jpeg", demoPhotos.get(i % demoPhotos.size())));
@@ -148,15 +155,15 @@ public class DemoDataBootstrap implements ApplicationRunner {
         for (int i = 0; i < 20; i++) {
             favorites.save(new Favorite(demoTenant, demoListings.get(i)));
             viewings.save(new ViewingRequest(demoListings.get(i), demoTenant, now.plusDays(i + 1),
-                    "Xin hẹn xem vào thời gian đã chọn."));
+                    requests.get(i % requests.size())));
             Listing ownerListing = demoListings.get((i % 5) * 20);
             viewings.save(new ViewingRequest(ownerListing, tenants.get(i), now.plusDays(i + 2),
-                    "Tôi muốn hỏi thêm về căn nhà."));
+                    requests.get((i + 2) % requests.size())));
             notifications.save(new Notification(ownerListing.getOwner(),
-                    "Dữ liệu mẫu: Có yêu cầu xem tin " + ownerListing.getTitle()));
+                    "Có yêu cầu xem tin " + ownerListing.getTitle()));
             if (i < 10) {
                 Notification reminder = new Notification(demoTenant,
-                        "Dữ liệu mẫu: Bạn có yêu cầu đang chờ cho tin " + demoListings.get(i).getTitle());
+                        "Bạn có yêu cầu đang chờ cho tin " + demoListings.get(i).getTitle());
                 if (i < 5) reminder.markRead();
                 notifications.save(reminder);
             }

@@ -1,4 +1,11 @@
 services:
+  frontend:
+    build: ./frontend
+    depends_on:
+      - app
+    ports:
+      - "127.0.0.1:8088:80"
+
   db:
     image: mysql:8.0
     environment:

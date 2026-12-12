@@ -16,6 +16,16 @@ import java.util.LinkedHashMap;
 public class ApiExceptionHandler {
     public record ApiError(int status, String message, OffsetDateTime timestamp, Map<String, String> fieldErrors) {}
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ApiError> invalidArgument(IllegalArgumentException exception) {
+        return ResponseEntity.badRequest().body(new ApiError(400, exception.getMessage(), OffsetDateTime.now(), Map.of()));
+    }
+
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiError> invalidState(IllegalStateException exception) {
+        return ResponseEntity.status(HttpStatus.CONFLICT).body(new ApiError(409, exception.getMessage(), OffsetDateTime.now(), Map.of()));
+    }
+
     @ExceptionHandler(ResponseStatusException.class)
     public ResponseEntity<ApiError> statusError(ResponseStatusException exception) {
         String message = exception.getReason() == null ? "Yêu cầu không thể thực hiện" : exception.getReason();
