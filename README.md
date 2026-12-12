@@ -40,7 +40,7 @@ manual testing belongs to `owner@test.com`.
 | `frontend/` | React application |
 | `backend/` | Spring Boot application and Java tests |
 | `database/` | MySQL schema, update scripts and ERD |
-| `docs/` | API notes, technical guides and diagrams |
+| `docs/` | OpenAPI specification, validation dependencies, diagrams and screenshots |
 | `submission/` | Technical report (Word and PDF) |
 | `scripts/` | Development helper scripts |
 | `.github/workflows/` | GitHub Actions build and tests |
@@ -82,6 +82,28 @@ npm run dev
 
 Open the Vite address, normally `http://localhost:5173`. Keep both terminals open.
 Stop each process with Ctrl+C. Localhost is not a public submission URL.
+
+## Environment variables and deployment
+
+The backend reads `DB_URL`, `DB_USERNAME` and `DB_PASSWORD` for MySQL. Set
+`APP_ADMIN_EMAIL` and `APP_ADMIN_PASSWORD` for the bootstrap administrator and
+`PORT` for the service. Configure secrets in the hosting platform; do not commit
+them. Bootstrap credentials do not reset an existing account. See
+[.env.example](.env.example) for local container settings.
+
+On Railway, the MySQL template uses a persistent volume; the backend uses the
+`/backend` root and the frontend uses `/frontend`. Configure backend MySQL
+variables with Railway service references. The frontend requires `PORT` and
+`BACKEND_UPSTREAM`, pointing to the backend's private domain and port 8080.
+Publish the frontend domain and keep the database private. The exact Railway
+reference syntax uses the service name configured in that project.
+
+To try the local Docker setup, start Docker Desktop, copy `.env.example` to
+`.env`, set the required values, run `docker compose up --build` from the root,
+and open `http://localhost:8088`. Stop with Ctrl+C and `docker compose down`;
+avoid `-v` if retaining the database volume. The Docker workflow has not been
+verified in the reported public checks. Back up the database separately and
+verify restoration; a volume is not a backup.
 
 ## Demo accounts
 
@@ -143,6 +165,17 @@ npm test
 npm run build
 ```
 
+To validate the OpenAPI document and compare controller mappings, run from the
+repository root (Python 3.10 or later):
+
+```powershell
+py -3 -m pip install -r docs/requirements.txt
+py -3 scripts/validate_openapi.py
+```
+
+This checks the specification and mapping coverage, not every runtime response
+or authorization rule.
+
 ### Check how passwords are stored
 
 `SecurityConfig` configures Spring Security's `BCryptPasswordEncoder`.
@@ -165,9 +198,39 @@ correct: Spring Security verifies the candidate password against the stored hash
 when a user signs in. Keep hashes and real passwords out of screenshots and public
 repositories. This query checks the local database; Railway has a separate database.
 
-See [API overview](docs/API-EN.md), [system design](docs/SYSTEM-DESIGN.md),
-[MySQL schema](database/schema.sql), [deployment notes](docs/DEPLOYMENT.md) and
-[Railway deployment preparation](docs/RAILWAY-DEPLOYMENT.md).
+## Architecture and database
+
+React sends same-origin requests through Vite locally or Nginx in the deployed
+frontend. Spring Security checks sessions, roles and CSRF; controllers call
+services and Spring Data JPA repositories, which access MySQL. H2 is used for
+tests and local demos.
+
+![Application architecture](docs/diagrams/Architecture-React-Spring-MySQL.png)
+
+The [MySQL schema](database/schema.sql) and ER diagrams describe the database:
+[listings, photos and amenities](docs/diagrams/ERD-en-01-tin-va-tien-nghi.png),
+[accounts, favorites and reviews](docs/diagrams/ERD-en-02-yeu-thich-va-danh-gia.png),
+[viewings, notifications and audit](docs/diagrams/ERD-en-03-lich-va-thong-bao.png),
+and the [editable diagram](docs/diagrams/ERD-English.drawio).
+
+## API
+
+The [OpenAPI specification](docs/openapi.yaml) documents the endpoints, roles
+and request formats. The React client uses a session and CSRF protection:
+obtain a token from `GET /api/v1/csrf` before a state-changing request and
+obtain a fresh token after login or logout. Login uses `POST /login` with form
+fields `username` and `password`. Server-side checks enforce roles and ownership.
+
+Main endpoint groups include `/api/v1/listing-cards` for public search,
+`/api/v1/listings` and `/api/v1/my-listings` for listings,
+`/api/v1/favorites`, `/api/v1/viewings`, `/api/v1/notifications`, and
+`/api/v1/admin` for administration. Refer to OpenAPI for exact methods and paths.
+
+## Screenshots
+
+- [Home on mobile](docs/screenshots/home-mobile.png)
+- [Home on tablet](docs/screenshots/home-tablet.png)
+- [Listing search results](docs/screenshots/listing-results.png)
 
 ## Current limitations
 
@@ -189,11 +252,7 @@ Do not commit `.env`, real credentials, personal data or generated build directo
 
 - [English technical report (Word, submission review)](submission/report/House-Rental-Finder-Technical-Report-Submission-Review.docx)
 - [English technical report (PDF, submission review)](submission/report/House-Rental-Finder-Technical-Report-Submission-Review.pdf)
-- [English API overview](docs/API-EN.md)
-- [Final testing and submission guide](docs/FINAL-TEST-GUIDE.md)
-- [Railway deployment preparation](docs/RAILWAY-DEPLOYMENT.md)
 
 The report is a review copy: complete and confirm the members' individual
 contributions and reflections, review the AI-use account, and verify the rubric
 before submission.
-See the [requirements checklist](docs/REQUIREMENTS-STATUS.md), [team responsibilities](docs/TEAM-RESPONSIBILITIES.md) and [Git workflow](docs/TEAM-GIT-WORKFLOW.md).
