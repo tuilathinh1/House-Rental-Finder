@@ -63,6 +63,8 @@ export async function login(email, password) {
     },
     credentials: "same-origin",
   });
+  if (res.status === 429)
+    throw new Error("Bạn đã đăng nhập sai nhiều lần. Vui lòng thử lại sau.");
   if (!res.ok || res.url.includes("error"))
     throw new Error("Email hoặc mật khẩu không chính xác.");
   return api("/api/v1/session");
