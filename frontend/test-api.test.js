@@ -37,3 +37,32 @@ test("unauthorized responses prefer the server message", async (t) => {
   );
   await assert.rejects(api("/api/v1/session"), /Phiên đã hết hạn/);
 });
+test("field errors are joined into one message", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response(
+      JSON.stringify({
+        message: "Dữ liệu không hợp lệ.",
+        fieldErrors: {
+          title: "Vui lòng nhập tiêu đề",
+          monthlyRent: "Giá thuê phải lớn hơn 0",
+        },
+      }),
+      { status: 400, headers: { "Content-Type": "application/json" } },
+    ),
+  );
+  await assert.rejects(api("/api/v1/listings"), {
+    message: "Vui lòng nhập tiêu đề. Giá thuê phải lớn hơn 0",
+  });
+});
+
+test("empty field errors fall back to the general message", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response(
+      JSON.stringify({ message: "Dữ liệu không hợp lệ.", fieldErrors: {} }),
+      { status: 400, headers: { "Content-Type": "application/json" } },
+    ),
+  );
+  await assert.rejects(api("/api/v1/listings"), {
+    message: "Dữ liệu không hợp lệ.",
+  });
+});
