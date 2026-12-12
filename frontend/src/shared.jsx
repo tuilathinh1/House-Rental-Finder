@@ -1,4 +1,5 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
+import { createSubmissionGate } from "./submission";
 import { api } from "./api";
 
 export const kinds = {
@@ -22,6 +23,16 @@ export const go = (path) => {
   window.location.hash = path;
 };
 
+export function useSingleSubmission() {
+  const gate = useRef(null);
+  if (!gate.current) gate.current = createSubmissionGate();
+  const [busy, setBusy] = useState(false);
+  const run = (task) => gate.current(async () => {
+    setBusy(true);
+    try { await task(); } finally { setBusy(false); }
+  });
+  return { busy, run };
+}
 export function useLoad(path, initial = null) {
   const [data, setData] = useState(initial),
     [error, setError] = useState(""),

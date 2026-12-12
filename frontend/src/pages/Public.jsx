@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { api, login } from "../api";
-import { kinds, statuses, money, go, useLoad, Alert, Action, Card } from "../shared";
+import { kinds, statuses, money, go, useLoad, useSingleSubmission, Alert, Action, Card } from "../shared";
 
 export function Listings() {
   const [filters, setFilters] = useState({
@@ -485,8 +485,11 @@ export function Detail({ id, user }) {
     setReviewQuery(q.toString());
   }
   const [review, setReview] = useState({ rating: 5, comment: "" });
+  const viewingSubmit = useSingleSubmission();
+  const reviewSubmit = useSingleSubmission();
   async function request(e) {
     e.preventDefault();
+    await viewingSubmit.run(async () => {
     try {
       await api("/api/v1/viewings", {
         method: "POST",
@@ -497,9 +500,11 @@ export function Detail({ id, user }) {
     } catch (x) {
       setProblem(x.message);
     }
+    });
   }
   async function sendReview(e) {
     e.preventDefault();
+    await reviewSubmit.run(async () => {
     try {
       await api(`/api/v1/listings/${id}/reviews`, {
         method: "POST",
@@ -511,6 +516,7 @@ export function Detail({ id, user }) {
     } catch (x) {
       setProblem(x.message);
     }
+    });
   }
   if (loading) return <p>Đang tải tin…</p>;
   if (error) return <Alert error={error} />;
@@ -619,7 +625,7 @@ export function Detail({ id, user }) {
                     }
                   />
                 </label>
-                <button>Gửi đánh giá</button>
+                <button disabled={reviewSubmit.busy}>{reviewSubmit.busy ? "Đang gửi…" : "Gửi đánh giá"}</button>
                 <small>
                   Chỉ có thể đánh giá sau lịch xem đã xác nhận và đến giờ.
                 </small>
@@ -670,7 +676,7 @@ export function Detail({ id, user }) {
                       onChange={(e) => setMessage(e.target.value)}
                     />
                   </label>
-                  <button>Gửi yêu cầu</button>
+                  <button disabled={viewingSubmit.busy}>{viewingSubmit.busy ? "Đang gửi…" : "Gửi yêu cầu"}</button>
                 </form>
               </>
             ) : (
