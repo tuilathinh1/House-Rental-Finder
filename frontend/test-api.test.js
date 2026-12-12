@@ -112,3 +112,32 @@ test("read requests do not fetch a CSRF token", async (t) => {
 
   assert.deepEqual(paths, ["/api/v1/listings"]);
 });
+
+// commit 6
+test("JSON responses are parsed into objects", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response(JSON.stringify({ id: 7, title: "Phòng trọ Quận 1" }), {
+      headers: { "Content-Type": "application/json;charset=UTF-8" },
+    }),
+  );
+  assert.deepEqual(await api("/api/v1/listings/7"), {
+    id: 7,
+    title: "Phòng trọ Quận 1",
+  });
+});
+
+test("created responses without a body return null", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response(null, { status: 201 }),
+  );
+  assert.equal(await api("/api/v1/listings/7"), null);
+});
+
+test("non-JSON responses return null instead of failing", async (t) => {
+  t.mock.method(globalThis, "fetch", async () =>
+    new Response("<html></html>", {
+      headers: { "Content-Type": "text/html" },
+    }),
+  );
+  assert.equal(await api("/api/v1/listings/7"), null);
+});
