@@ -50,10 +50,15 @@ export function useLoad(path, initial = null) {
   }, [path, version]);
   return { data, error, loading, reload: () => setVersion((v) => v + 1) };
 }
-export function Alert({ error }) {
+export function Alert({ error, onRetry }) {
   return error ? (
     <p className="alert" role="alert">
       {error}
+      {onRetry && (
+        <button type="button" className="small" onClick={onRetry}>
+          Thử lại
+        </button>
+      )}
     </p>
   ) : null;
 }

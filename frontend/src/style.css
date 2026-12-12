@@ -290,6 +290,9 @@ button:disabled {
   background: #fff0ee;
   color: #a6291e;
 }
+.alert button {
+  margin-left: 12px;
+}
 .success {
   padding: 12px;
   border-radius: 8px;

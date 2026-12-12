@@ -579,7 +579,7 @@ export function Detail({ id, user }) {
           <section className="panel">
             <h2>Đánh giá</h2>
             <ReviewFilters onSearch={setReviewQuery} />
-            <Alert error={reviews.error} />
+            <Alert error={reviews.error} onRetry={reviews.reload} />
             {reviews.loading ? (
               <p>Đang tải…</p>
             ) : reviews.data?.content?.length ? (

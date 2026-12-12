@@ -17,7 +17,7 @@ export function Favorites() {
   return (
     <section>
       <h1>Tin yêu thích</h1>
-      <Alert error={list.error} />
+      <Alert error={list.error} onRetry={list.reload} />
       {list.loading ? (
         <p>Đang tải…</p>
       ) : !list.data?.length ? (

@@ -85,7 +85,7 @@ export function Admin() {
           </div>
         </div>
       )}
-      <Alert error={pending.error} />
+      <Alert error={pending.error} onRetry={pending.reload} />
       {pending.loading ? (
         <p>Đang tải…</p>
       ) : !pending.data?.length ? (
@@ -182,7 +182,7 @@ export function Admin() {
           setAccountQuery(value);
         }}
       />
-      <Alert error={accounts.error} />
+      <Alert error={accounts.error} onRetry={accounts.reload} />
       <div className="panel">
         <div className="table-wrap">
           <table>
@@ -220,7 +220,7 @@ export function Admin() {
       </div>
       <details className="panel">
         <summary>Nhật ký gần đây</summary>
-        <Alert error={audit.error} />
+        <Alert error={audit.error} onRetry={audit.reload} />
         {audit.data?.content?.map((event) => (
           <p key={event.id}>
             {event.createdAt?.replace("T", " ").slice(0, 16)} · {event.actor} ·{" "}
